@@ -22,9 +22,9 @@ export default function BottomNavigation() {
   return (
     <nav
       aria-label="Main navigation"
-      className="fixed bottom-3 left-3 right-3 z-[60] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-[60] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden"
     >
-      <div className="relative mx-auto flex max-w-lg items-center justify-around rounded-[28px] border border-white/90 bg-white/75 px-2 py-2 shadow-[0_12px_40px_rgba(15,23,42,0.14),inset_0_2px_8px_rgba(255,255,255,0.95)] backdrop-blur-2xl">
+      <div className="relative mx-auto flex w-full max-w-lg items-center justify-around gap-1 rounded-[24px] border border-tradex-border/80 bg-tradex-surface/95 px-1.5 py-2 shadow-[0_-8px_35px_rgba(0,0,0,0.35)] backdrop-blur-2xl sm:rounded-[28px] sm:px-3">
         {navigation.map((item) => {
           const Icon = item.icon;
 
@@ -34,14 +34,14 @@ export default function BottomNavigation() {
               to={item.path}
               end={item.path === "/"}
               aria-label={item.label}
-              className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-slate-400 transition-colors"
+              className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-center"
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
                     <motion.span
                       layoutId="tradex-active-tab"
-                      className="absolute inset-0 rounded-2xl border border-white bg-gradient-to-br from-white via-blue-50 to-blue-100 shadow-[inset_0_2px_5px_rgba(255,255,255,0.95),0_4px_12px_rgba(37,99,235,0.12)]"
+                      className="absolute inset-0 rounded-2xl border border-tradex-electric/25 bg-tradex-blue/15 shadow-blue-glow"
                       transition={{
                         type: "spring",
                         stiffness: 380,
@@ -51,24 +51,34 @@ export default function BottomNavigation() {
                   )}
 
                   <span
-                    className={`relative z-10 flex h-7 w-8 items-center justify-center rounded-xl transition ${
+                    className={`relative z-10 flex h-7 w-9 items-center justify-center rounded-xl transition-colors ${
                       isActive
-                        ? "text-blue-600"
-                        : "text-slate-400"
+                        ? "text-tradex-electric"
+                        : "text-tradex-muted"
                     }`}
                   >
-                    <Icon size={21} strokeWidth={isActive ? 2.6 : 2} />
+                    <Icon
+                      size={21}
+                      strokeWidth={isActive ? 2.6 : 1.9}
+                    />
                   </span>
 
                   <span
-                    className={`relative z-10 text-[10px] font-bold ${
+                    className={`relative z-10 max-w-full truncate text-[10px] font-bold ${
                       isActive
-                        ? "text-blue-700"
-                        : "text-slate-500"
+                        ? "text-white"
+                        : "text-tradex-muted"
                     }`}
                   >
                     {item.label}
                   </span>
+
+                  {isActive && (
+                    <motion.span
+                      layoutId="tradex-active-indicator"
+                      className="absolute -bottom-0.5 h-0.5 w-5 rounded-full bg-tradex-electric shadow-blue-glow"
+                    />
+                  )}
                 </>
               )}
             </NavLink>
