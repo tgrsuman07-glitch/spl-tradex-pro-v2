@@ -1,6 +1,6 @@
 
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
@@ -17,9 +17,15 @@ export default function RegisterPage() {
   const navigate = useNavigate();
 
   const {
+    user,
+    profile,
+    loading: authLoading,
+    isAuthenticated,
+    isRegistrationComplete,
     requestEmailOtp,
     verifyEmailOtp,
     completeRegistration,
+    signInWithGoogle,
   } = useAuth();
 
   const [step, setStep] = useState(1);
@@ -32,6 +38,25 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && !isRegistrationComplete) {
+      setEmail(user?.email || "");
+      setFullName(
+        profile?.full_name ||
+          user?.user_metadata?.full_name ||
+          user?.user_metadata?.name ||
+          ""
+      );
+      setStep(3);
+    }
+  }, [
+    authLoading,
+    isAuthenticated,
+    isRegistrationComplete,
+    user,
+    profile,
+  ]);
 
   const handleSendOtp = async (event) => {
     event.preventDefault();
@@ -47,6 +72,7 @@ export default function RegisterPage() {
 
     try {
       await requestEmailOtp(email);
+      setEmail(email.trim().toLowerCase());
       setStep(2);
       setSuccess("Verification code sent. Please check your email.");
     } catch (err) {
@@ -73,8 +99,26 @@ export default function RegisterPage() {
       setStep(3);
       setSuccess("Email verified successfully.");
     } catch (err) {
-      setError("OTP verification failed. Check the code and try again.");
+      setError(
+        err.message || "OTP verification failed. Check the code and try again."
+      );
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignup = async () => {
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setError(
+        err.message ||
+          "Google sign-in is unavailable. Please try email registration."
+      );
       setLoading(false);
     }
   };
@@ -104,7 +148,6 @@ export default function RegisterPage() {
     try {
       await completeRegistration(fullName, password);
       setSuccess("Your account has been created successfully.");
-
       navigate("/", { replace: true });
     } catch (err) {
       setError(err.message || "Unable to complete registration.");
@@ -112,6 +155,26 @@ export default function RegisterPage() {
       setLoading(false);
     }
   };
+
+  if (authLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#020817] px-5 text-white">
+        <div className="text-center">
+          <div className="mx-auto mb-5 h-12 w-12 animate-spin rounded-full border-4 border-[#123B65] border-t-[#39FF14]" />
+          <h1 className="text-lg font-extrabold tracking-wider">
+            SPL <span className="text-[#00B8FF]">TRADEX</span> PRO
+          </h1>
+          <p className="mt-2 text-sm text-[#A8B8CC]">
+            Checking your account...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (isAuthenticated && isRegistrationComplete) {
+    return <Navigate to="/" replace />;
+  }
 
   const steps = [
     "Email",
@@ -179,36 +242,56 @@ export default function RegisterPage() {
           </div>
 
           {step === 1 && (
-            <form onSubmit={handleSendOtp} className="space-y-5">
-              <div>
-                <label htmlFor="register-email" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
-                  Email Address
-                </label>
+            <div className="space-y-5">
+              <form onSubmit={handleSendOtp} className="space-y-5">
+                <div>
+                  <label htmlFor="register-email" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
+                    Email Address
+                  </label>
 
-                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#123B65] bg-[#020817]/80 px-4 focus-within:border-[#00B8FF]">
-                  <Mail size={18} className="shrink-0 text-[#71839B]" />
+                  <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[#123B65] bg-[#020817]/80 px-4 focus-within:border-[#00B8FF]">
+                    <Mail size={18} className="shrink-0 text-[#71839B]" />
 
-                  <input
-                    id="register-email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full min-w-0 bg-transparent py-3 text-sm text-white outline-none placeholder:text-[#71839B]"
-                  />
+                    <input
+                      id="register-email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full min-w-0 bg-transparent py-3 text-sm text-white outline-none placeholder:text-[#71839B]"
+                    />
+                  </div>
                 </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#39FF14] to-[#22C55E] px-5 py-3 text-sm font-extrabold text-[#03120A] disabled:opacity-50"
+                >
+                  {loading ? "Sending OTP..." : "Send Verification Code"}
+                </button>
+              </form>
+
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-[#123B65]" />
+                <span className="text-xs text-[#71839B]">OR</span>
+                <div className="h-px flex-1 bg-[#123B65]" />
               </div>
 
               <button
-                type="submit"
+                type="button"
+                onClick={handleGoogleSignup}
                 disabled={loading}
-                className="flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#39FF14] to-[#22C55E] px-5 py-3 text-sm font-extrabold text-[#03120A] disabled:opacity-50"
+                className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#31506F] bg-[#0B1D34] px-5 py-3 text-sm font-bold text-white transition hover:border-[#00B8FF] disabled:opacity-50"
               >
-                {loading ? "Sending OTP..." : "Send Verification Code"}
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-sm font-black text-[#4285F4]">
+                  G
+                </span>
+                {loading ? "Connecting..." : "Continue with Google"}
               </button>
-            </form>
+            </div>
           )}
 
           {step === 2 && (
@@ -279,7 +362,9 @@ export default function RegisterPage() {
             <form onSubmit={handleCompleteRegistration} className="space-y-5">
               <div className="flex items-center gap-2 rounded-xl border border-green-500/25 bg-green-500/10 p-3 text-sm text-green-300">
                 <CheckCircle2 size={18} />
-                Email successfully verified
+                {isAuthenticated
+                  ? "Account verified. Complete your profile."
+                  : "Email successfully verified"}
               </div>
 
               <div>
