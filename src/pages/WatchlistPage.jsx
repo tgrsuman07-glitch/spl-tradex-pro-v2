@@ -1,16 +1,21 @@
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   Star,
   Search,
-  TrendingUp,
   Activity,
   Bitcoin,
   Globe2,
   ShieldCheck,
   Plus,
+  CandlestickChart,
+  ArrowUpRight,
+  Trash2,
+  BarChart3,
 } from "lucide-react";
-import { motion } from "framer-motion";
+
 import SectionHeading from "../components/SectionHeading.jsx";
 
 const initialAssets = [
@@ -39,22 +44,29 @@ const initialAssets = [
 
 const categories = ["All", "Stocks", "Forex", "Crypto"];
 
+const panelClass =
+  "min-w-0 rounded-2xl border border-tradex-border/80 bg-tradex-card shadow-premium sm:rounded-3xl";
+
 export default function WatchlistPage() {
   const [assets, setAssets] = useState(initialAssets);
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
 
-  const filteredAssets = assets.filter((asset) => {
-    const matchesCategory =
-      activeCategory === "All" ||
-      asset.category === activeCategory;
+  const filteredAssets = useMemo(() => {
+    return assets.filter((asset) => {
+      const query = search.trim().toLowerCase();
 
-    const matchesSearch =
-      asset.name.toLowerCase().includes(search.toLowerCase()) ||
-      asset.symbol.toLowerCase().includes(search.toLowerCase());
+      const matchesCategory =
+        activeCategory === "All" ||
+        asset.category === activeCategory;
 
-    return matchesCategory && matchesSearch;
-  });
+      const matchesSearch =
+        asset.name.toLowerCase().includes(query) ||
+        asset.symbol.toLowerCase().includes(query);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [assets, activeCategory, search]);
 
   function removeAsset(id) {
     setAssets((current) =>
@@ -63,34 +75,101 @@ export default function WatchlistPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-7 pb-6 sm:space-y-9">
+
+      {/* Header */}
       <SectionHeading
-        eyebrow="Market tracking"
+        eyebrow="Personal market tracker"
         title="My Watchlist"
-        description="Keep your preferred market instruments together."
+        description="Keep your preferred stocks, currencies and digital assets together."
+        action={
+          <Link
+            to="/markets"
+            className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-xl border border-tradex-green/30 bg-tradex-green px-4 py-3 text-xs font-bold text-[#03110A] shadow-green-glow transition hover:bg-[#55FF35] sm:text-sm"
+          >
+            <Plus size={17} />
+            Explore Markets
+          </Link>
+        }
       />
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900">
-              Tracked Instruments
+      {/* Watchlist Summary */}
+      <section className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-tradex-electric/25 bg-gradient-to-br from-[#0B2850] via-[#071A35] to-[#061226] p-5 shadow-blue-glow sm:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-16 -z-10 h-48 w-48 rounded-full bg-tradex-blue/20 blur-3xl"
+        />
+
+        <div className="relative flex min-w-0 flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-tradex-electric">
+              <Star size={19} />
+              <span className="text-xs font-bold uppercase tracking-wider">
+                Your tracked assets
+              </span>
+            </div>
+
+            <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">
+              {assets.length}
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {assets.length} instruments in this local preview.
+
+            <p className="mt-2 text-xs leading-5 text-tradex-secondary sm:text-sm">
+              Instruments currently in this local preview.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-xs font-bold text-blue-700">
-            <Plus size={16} />
-            Add instruments after market integration
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center self-start rounded-2xl border border-tradex-electric/25 bg-tradex-blue/15 text-tradex-electric sm:h-20 sm:w-20 sm:self-auto">
+            <BarChart3 size={34} />
           </div>
         </div>
 
-        <div className="relative mt-6">
+        <div className="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+          {categories.slice(1).map((category) => {
+            const count = assets.filter(
+              (asset) => asset.category === category
+            ).length;
+
+            return (
+              <div
+                key={category}
+                className="min-w-0 rounded-xl border border-tradex-electric/15 bg-tradex-background/40 p-3 sm:rounded-2xl sm:p-4"
+              >
+                <p className="break-words text-[10px] font-semibold text-tradex-secondary sm:text-xs">
+                  {category}
+                </p>
+
+                <p className="mt-2 text-xl font-extrabold text-white sm:text-2xl">
+                  {count}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Search and Filters */}
+      <section className={`${panelClass} p-4 sm:p-6`}>
+        <div className="flex min-w-0 flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="min-w-0">
+            <h2 className="text-lg font-extrabold text-white">
+              Tracked Instruments
+            </h2>
+
+            <p className="mt-1 text-xs text-tradex-secondary">
+              Search, filter and manage your watchlist.
+            </p>
+          </div>
+
+          <span className="w-fit rounded-full border border-tradex-electric/20 bg-tradex-blue/10 px-3 py-2 text-[10px] font-bold text-tradex-electric">
+            {filteredAssets.length} Results
+          </span>
+        </div>
+
+        {/* Search */}
+        <div className="relative mt-5 min-w-0">
           <Search
             size={18}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-tradex-muted"
           />
 
           <input
@@ -99,29 +178,46 @@ export default function WatchlistPage() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search name or symbol..."
             aria-label="Search watchlist"
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+            className="h-12 w-full rounded-2xl border border-tradex-border bg-tradex-elevated pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-tradex-muted focus:border-tradex-electric focus:ring-2 focus:ring-tradex-electric/15"
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setActiveCategory(category)}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition ${
-                activeCategory === category
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              {category}
-            </button>
-          ))}
+        {/* Category Filters */}
+        <div className="mt-4 flex min-w-0 gap-2 overflow-x-auto pb-2">
+          {categories.map((category) => {
+            const isActive = activeCategory === category;
+
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setActiveCategory(category)}
+                aria-pressed={isActive}
+                className={`min-h-10 shrink-0 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
+                  isActive
+                    ? "border-tradex-green/30 bg-tradex-green text-[#03110A] shadow-green-glow"
+                    : "border-tradex-border bg-tradex-elevated text-tradex-secondary hover:border-tradex-electric/40 hover:text-white"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      <section className="space-y-4">
+      {/* Asset List */}
+      <section className="min-w-0 space-y-3">
+        <div className="flex items-center justify-between gap-3 px-1">
+          <h2 className="text-base font-extrabold text-white sm:text-lg">
+            Your Assets
+          </h2>
+
+          <span className="text-[10px] text-tradex-muted sm:text-xs">
+            Local preview
+          </span>
+        </div>
+
         {filteredAssets.length > 0 ? (
           filteredAssets.map((asset, index) => {
             const Icon = asset.icon;
@@ -131,73 +227,130 @@ export default function WatchlistPage() {
                 key={asset.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="flex items-center gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-5 sm:p-5"
+                transition={{ delay: index * 0.04 }}
+                className={`${panelClass} flex min-w-0 flex-wrap items-center gap-3 p-3 transition hover:border-tradex-electric/40 sm:flex-nowrap sm:gap-4 sm:p-4`}
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
                   <Icon size={23} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-extrabold text-slate-900">
+                  <h3 className="break-words text-sm font-extrabold text-white sm:text-base">
                     {asset.name}
                   </h3>
 
-                  <p className="mt-1 text-xs font-semibold text-slate-500">
+                  <p className="mt-1 break-words text-xs text-tradex-secondary">
                     {asset.symbol} · {asset.category}
                   </p>
                 </div>
 
-                <div className="hidden text-right sm:block">
-                  <p className="text-sm font-bold text-slate-500">
-                    Price unavailable
-                  </p>
-                  <p className="mt-1 text-xs text-amber-600">
-                    Data pending
-                  </p>
-                </div>
+                <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:flex-none sm:justify-end">
+                  <div className="min-w-0 sm:text-right">
+                    <p className="text-xs font-bold text-tradex-secondary">
+                      Price unavailable
+                    </p>
 
-                <button
-                  type="button"
-                  onClick={() => removeAsset(asset.id)}
-                  aria-label={`Remove ${asset.name} from watchlist`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-amber-500 transition hover:bg-amber-50"
-                >
-                  <Star size={20} fill="currentColor" />
-                </button>
+                    <p className="mt-1 text-[10px] font-semibold text-tradex-warning">
+                      Live data pending
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => removeAsset(asset.id)}
+                    aria-label={`Remove ${asset.name} from watchlist`}
+                    title="Remove from watchlist"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-warning/20 bg-tradex-warning/5 text-tradex-warning transition hover:bg-tradex-warning/15"
+                  >
+                    <Star size={19} fill="currentColor" />
+                  </button>
+                </div>
               </motion.article>
             );
           })
         ) : (
-          <div className="rounded-3xl border border-dashed border-slate-200 bg-white px-5 py-12 text-center">
+          <div className={`${panelClass} border-dashed px-5 py-12 text-center`}>
             <Search
-              size={30}
-              className="mx-auto text-slate-300"
+              size={32}
+              className="mx-auto text-tradex-muted"
             />
-            <h3 className="mt-4 font-bold text-slate-800">
+
+            <h3 className="mt-4 font-bold text-white">
               No instruments found
             </h3>
-            <p className="mt-2 text-sm text-slate-500">
+
+            <p className="mt-2 text-xs leading-5 text-tradex-secondary">
               Try another search or category.
             </p>
+
+            {assets.length === 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAssets(initialAssets);
+                  setSearch("");
+                  setActiveCategory("All");
+                }}
+                className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-tradex-electric/25 bg-tradex-blue/10 px-4 py-2.5 text-xs font-bold text-tradex-electric hover:bg-tradex-blue/20"
+              >
+                <Plus size={15} />
+                Restore preview assets
+              </button>
+            )}
           </div>
         )}
       </section>
 
-      <section className="rounded-3xl border border-emerald-100 bg-emerald-50/70 p-5">
-        <div className="flex items-center gap-3">
-          <ShieldCheck size={21} className="text-emerald-700" />
-          <h3 className="font-bold text-emerald-900">
-            Verified Market Data
+      {/* Add More Assets */}
+      <section className={`${panelClass} flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5`}>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
+            <Plus size={22} />
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="font-extrabold text-white">
+              Discover more assets
+            </h3>
+
+            <p className="mt-1 text-xs leading-5 text-tradex-secondary">
+              Browse the instrument catalogue.
+            </p>
+          </div>
+        </div>
+
+        <Link
+          to="/markets"
+          className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-tradex-green/30 bg-tradex-green px-4 py-3 text-xs font-bold text-[#03110A] shadow-green-glow transition hover:bg-[#55FF35] sm:w-fit"
+        >
+          Explore Markets
+          <ArrowUpRight size={16} />
+        </Link>
+      </section>
+
+      {/* Security Notice */}
+      <section className="rounded-2xl border border-tradex-success/20 bg-tradex-success/5 p-4 sm:rounded-3xl sm:p-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <ShieldCheck
+            size={22}
+            className="shrink-0 text-tradex-success"
+          />
+
+          <h3 className="font-extrabold text-white">
+            Verified Market Information
           </h3>
         </div>
 
-        <p className="mt-2 text-sm leading-6 text-emerald-800/80">
-          Live prices and saved watchlists will be connected
-          to verified market-data and secure account services.
-          The current list is only a local interface preview.
+        <p className="mt-3 text-xs leading-6 text-tradex-secondary sm:text-sm">
+          This watchlist currently uses local preview data.
+          Live prices and permanently saved watchlists require
+          verified market-data and secure account integration.
         </p>
       </section>
+
+      <p className="text-center text-[10px] leading-5 text-tradex-muted sm:text-xs">
+        SPL TradeX Pro · Watchlist synchronization pending.
+      </p>
     </div>
   );
 }
