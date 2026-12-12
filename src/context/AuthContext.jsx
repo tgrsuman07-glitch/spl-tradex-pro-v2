@@ -13,13 +13,19 @@ const AuthContext = createContext(null);
 
 const REDIRECT_URL = window.location.origin;
 
+const PROFILE_FIELDS =
+  "public_user_id, full_name, email, account_status, registration_completed";
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
+
   const [profile, setProfile] = useState(null);
+  const [profileUserId, setProfileUserId] = useState(null);
   const [profileError, setProfileError] = useState("");
+
   const [authInitialized, setAuthInitialized] = useState(false);
-  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -61,42 +67,101 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
+  const refreshProfile = useCallback(async (userId) => {
+    const targetUserId = userId || user?.id;
 
-    const loadProfile = async () => {
-      if (!authInitialized) return;
-
-      if (!session?.user) {
-        setProfile(null);
-        setProfileError("");
-        setProfileLoading(false);
-        return;
-      }
-
-      setProfileLoading(true);
+    if (!targetUserId) {
+      setProfile(null);
+      setProfileUserId(null);
       setProfileError("");
+      return null;
+    }
 
+    setProfileLoading(true);
+    setProfileError("");
+
+    try {
       const { data, error } = await supabase
         .from("profiles")
-        .select(
-          "public_user_id, full_name, email, account_status, registration_completed"
-        )
-        .eq("id", session.user.id)
+        .select(PROFILE_FIELDS)
+        .eq("id", targetUserId)
         .maybeSingle();
 
-      if (!active) return;
+      if (error) throw error;
 
-      if (error) {
-        console.error("Profile loading failed:", error.message);
-        setProfile(null);
-        setProfileError("Unable to load your account profile.");
-      } else {
-        setProfile(data);
-        setProfileError("");
+      if (!data) {
+        throw new Error("Account profile not found.");
       }
 
+      setProfile(data);
+      setProfileUserId(targetUserId);
+      setProfileError("");
+
+      return data;
+    } catch (error) {
+      console.error("Profile loading failed:", error.message);
+
+      setProfile(null);
+      setProfileUserId(null);
+      setProfileError("Unable to verify your account profile.");
+
+      throw error;
+    } finally {
       setProfileLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    let active = true;
+    const currentUserId = session?.user?.id;
+
+    if (!authInitialized) return undefined;
+
+    if (!currentUserId) {
+      setProfile(null);
+      setProfileUserId(null);
+      setProfileError("");
+      setProfileLoading(false);
+
+      return undefined;
+    }
+
+    setProfile(null);
+    setProfileUserId(null);
+    setProfileError("");
+    setProfileLoading(true);
+
+    const loadProfile = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select(PROFILE_FIELDS)
+          .eq("id", currentUserId)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          throw new Error("Account profile not found.");
+        }
+
+        if (!active) return;
+
+        setProfile(data);
+        setProfileUserId(currentUserId);
+        setProfileError("");
+      } catch (error) {
+        if (!active) return;
+
+        console.error("Profile loading failed:", error.message);
+        setProfile(null);
+        setProfileUserId(null);
+        setProfileError("Unable to verify your account profile.");
+      } finally {
+        if (active) {
+          setProfileLoading(false);
+        }
+      }
     };
 
     loadProfile();
@@ -104,9 +169,16 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [session, authInitialized]);
+  }, [session?.user?.id, authInitialized]);
 
-  const loading = !authInitialized || profileLoading;
+  const loading =
+    !authInitialized ||
+    profileLoading ||
+    Boolean(
+      session?.user?.id &&
+      profileUserId !== session.user.id &&
+      !profileError
+    );
 
   const requestEmailOtp = useCallback(async (email) => {
     const normalizedEmail = email.trim().toLowerCase();
@@ -151,16 +223,21 @@ export function AuthProvider({ children }) {
     async (fullName, password) => {
       const normalizedName = fullName.trim();
 
-      if (!user) {
-        throw new Error("Please verify your email or sign in with Google first.");
-      }
-
       if (normalizedName.length < 2) {
         throw new Error("Please enter your full name.");
       }
 
       if (password.length < 8) {
         throw new Error("Password must contain at least 8 characters.");
+      }
+
+      const {
+        data: { user: currentUser },
+        error: currentUserError,
+      } = await supabase.auth.getUser();
+
+      if (currentUserError || !currentUser) {
+        throw new Error("Please verify your email or sign in first.");
       }
 
       const { data, error } = await supabase.auth.updateUser({
@@ -172,6 +249,8 @@ export function AuthProvider({ children }) {
 
       if (error) throw error;
 
+      const updatedUser = data.user;
+
       const { error: completionError } = await supabase.rpc(
         "complete_spl_registration",
         {
@@ -179,30 +258,26 @@ export function AuthProvider({ children }) {
         }
       );
 
-      if (completionError) {
-        throw completionError;
+      if (completionError) throw completionError;
+
+      const updatedProfile = await refreshProfile(updatedUser.id);
+
+      setUser(updatedUser);
+
+      const {
+        data: { session: currentSession },
+      } = await supabase.auth.getSession();
+
+      if (currentSession) {
+        setSession(currentSession);
       }
 
-      const { data: updatedProfile, error: profileFetchError } =
-        await supabase
-          .from("profiles")
-          .select(
-            "public_user_id, full_name, email, account_status, registration_completed"
-          )
-          .eq("id", data.user.id)
-          .single();
-
-      if (profileFetchError) {
-        throw profileFetchError;
-      }
-
-      setUser(data.user);
-      setProfile(updatedProfile);
-      setProfileError("");
-
-      return data.user;
+      return {
+        user: updatedUser,
+        profile: updatedProfile,
+      };
     },
-    [user]
+    [refreshProfile]
   );
 
   const signInWithPassword = useCallback(async (email, password) => {
@@ -243,6 +318,7 @@ export function AuthProvider({ children }) {
     setSession(null);
     setUser(null);
     setProfile(null);
+    setProfileUserId(null);
     setProfileError("");
   }, []);
 
@@ -256,18 +332,21 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(session?.user),
       isRegistrationComplete:
         profile?.registration_completed === true &&
-        profile?.account_status === "active",
+        profile?.account_status === "active" &&
+        profileUserId === session?.user?.id,
       requestEmailOtp,
       verifyEmailOtp,
       completeRegistration,
       signInWithPassword,
       signInWithGoogle,
+      refreshProfile,
       signOut,
     }),
     [
       session,
       user,
       profile,
+      profileUserId,
       profileError,
       loading,
       requestEmailOtp,
@@ -275,6 +354,7 @@ export function AuthProvider({ children }) {
       completeRegistration,
       signInWithPassword,
       signInWithGoogle,
+      refreshProfile,
       signOut,
     ]
   );
