@@ -2,7 +2,6 @@
 import React from "react";
 import {
   BrowserRouter,
-  Navigate,
   Route,
   Routes,
 } from "react-router-dom";
@@ -18,12 +17,20 @@ import SettingsPage from "./pages/SettingsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import WatchlistPage from "./pages/WatchlistPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
+
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Authentication Pages */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        {/* Main Dashboard */}
         <Route path="/" element={<DashboardLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="markets" element={<MarketsPage />} />
@@ -36,6 +43,7 @@ export default function App() {
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
+        {/* Invalid Routes */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
