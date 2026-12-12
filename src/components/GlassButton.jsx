@@ -4,13 +4,16 @@ import { motion } from "framer-motion";
 
 const variants = {
   primary:
-    "from-blue-500/95 via-blue-600 to-indigo-600 text-white border-white/50 shadow-blue-500/25",
+    "from-[#39FF14] to-[#22C55E] text-[#04110A] border-[#39FF14]/50 shadow-[0_5px_22px_rgba(57,255,20,0.18)]",
+
   secondary:
-    "from-white/95 via-slate-50/90 to-blue-50/80 text-slate-800 border-white shadow-slate-300/30",
+    "from-[#087BFF] to-[#00B8FF] text-white border-[#00B8FF]/50 shadow-[0_5px_22px_rgba(0,184,255,0.18)]",
+
   success:
-    "from-emerald-400 via-green-500 to-emerald-600 text-white border-white/50 shadow-emerald-500/25",
+    "from-[#22C55E] to-[#16A34A] text-white border-green-400/40",
+
   danger:
-    "from-rose-400 via-rose-500 to-red-600 text-white border-white/50 shadow-rose-500/25",
+    "from-[#EF4444] to-[#DC2626] text-white border-red-400/40",
 };
 
 export default function GlassButton({
@@ -27,19 +30,30 @@ export default function GlassButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      whileTap={disabled ? undefined : { scale: 0.96 }}
-      whileHover={disabled ? undefined : { y: -2, scale: 1.01 }}
-      transition={{ type: "spring", stiffness: 400, damping: 22 }}
+      whileTap={disabled ? undefined : { scale: 0.97 }}
+      whileHover={disabled ? undefined : { y: -1 }}
+      transition={{
+        type: "spring",
+        stiffness: 400,
+        damping: 24,
+      }}
       className={`
-        relative isolate inline-flex min-h-12 items-center
-        justify-center gap-2 overflow-hidden rounded-2xl
-        border bg-gradient-to-br px-6 py-3
+        relative isolate inline-flex min-h-12
+        items-center justify-center gap-2
+        overflow-hidden rounded-2xl
+        border bg-gradient-to-br
+        px-5 py-3 sm:px-6
         text-sm font-bold tracking-wide
-        shadow-[0_8px_22px_rgba(15,23,42,0.12)]
-        backdrop-blur-2xl
-        transition-shadow duration-300
-        hover:shadow-[0_12px_28px_rgba(37,99,235,0.20)]
-        disabled:cursor-not-allowed disabled:opacity-50
+        shadow-lg backdrop-blur-xl
+        transition-all duration-200
+        focus-visible:outline-none
+        focus-visible:ring-2
+        focus-visible:ring-tradex-electric
+        focus-visible:ring-offset-2
+        focus-visible:ring-offset-tradex-background
+        disabled:cursor-not-allowed
+        disabled:opacity-45
+        disabled:shadow-none
         ${fullWidth ? "w-full" : ""}
         ${variants[variant] || variants.primary}
         ${className}
@@ -47,15 +61,17 @@ export default function GlassButton({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/45 via-white/10 to-transparent"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/25 via-transparent to-black/10"
       />
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 right-3 top-px h-px bg-white/90"
+        className="pointer-events-none absolute left-3 right-3 top-px h-px bg-white/40"
       />
 
-      <span className="relative z-10">{children}</span>
+      <span className="relative z-10">
+        {children}
+      </span>
     </motion.button>
   );
 }
