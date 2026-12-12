@@ -10,14 +10,20 @@ import {
   Settings,
   ShieldCheck,
   X,
+  Bookmark,
+  Bell,
+  UserRound,
 } from "lucide-react";
 
 const navigation = [
   { label: "Dashboard", path: "/", icon: LayoutDashboard },
   { label: "Markets", path: "/markets", icon: TrendingUp },
+  { label: "Watchlist", path: "/watchlist", icon: Bookmark },
   { label: "Portfolio", path: "/portfolio", icon: BriefcaseBusiness },
   { label: "Wallet", path: "/wallet", icon: Wallet },
   { label: "Orders", path: "/orders", icon: ArrowLeftRight },
+  { label: "Notifications", path: "/notifications", icon: Bell },
+  { label: "Profile", path: "/profile", icon: UserRound },
   { label: "Settings", path: "/settings", icon: Settings },
 ];
 
@@ -42,10 +48,12 @@ export default function Sidebar({ open = false, onClose }) {
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-lg font-black text-white">
               S
             </div>
+
             <div>
               <h2 className="font-extrabold text-slate-900">
                 SPL <span className="text-blue-600">TradeX</span>
               </h2>
+
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                 Professional
               </p>
@@ -65,7 +73,7 @@ export default function Sidebar({ open = false, onClose }) {
           Workspace
         </p>
 
-        <nav className="flex-1 space-y-1">
+        <nav className="flex-1 space-y-1 overflow-y-auto">
           {navigation.map((item) => {
             const Icon = item.icon;
 
@@ -90,11 +98,14 @@ export default function Sidebar({ open = false, onClose }) {
           })}
         </nav>
 
-        <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
+        <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
           <div className="mb-2 flex items-center gap-2 text-blue-700">
             <ShieldCheck size={18} />
-            <span className="text-xs font-bold">Account Security</span>
+            <span className="text-xs font-bold">
+              Account Security
+            </span>
           </div>
+
           <p className="text-xs leading-5 text-slate-500">
             Keep your account protected with secure sign-in practices.
           </p>
