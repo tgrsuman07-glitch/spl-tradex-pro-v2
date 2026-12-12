@@ -1,5 +1,6 @@
 
 import React from "react";
+import { Link } from "react-router-dom";
 import {
   Bell,
   Menu,
@@ -41,23 +42,32 @@ export default function Topbar({ onMenuClick }) {
           Platform
         </div>
 
-        <button
-          aria-label="Notifications"
+        <Link
+          to="/notifications"
+          aria-label="Open notifications"
           className="relative rounded-full border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50"
         >
           <Bell size={19} />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white" />
-        </button>
+        </Link>
 
-        <button className="flex items-center gap-2 rounded-full border border-slate-200 p-1.5 pr-2.5 hover:bg-slate-50">
+        <Link
+          to="/profile"
+          aria-label="Open profile"
+          className="flex items-center gap-2 rounded-full border border-slate-200 p-1.5 pr-2.5 hover:bg-slate-50"
+        >
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-blue-700">
             <CircleUserRound size={19} />
           </div>
+
           <span className="hidden text-xs font-bold text-slate-700 sm:block">
             Account
           </span>
-          <ChevronDown size={14} className="hidden text-slate-400 sm:block" />
-        </button>
+
+          <ChevronDown
+            size={14}
+            className="hidden text-slate-400 sm:block"
+          />
+        </Link>
       </div>
     </header>
   );
