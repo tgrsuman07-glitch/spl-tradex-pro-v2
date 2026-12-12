@@ -3,21 +3,18 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  Activity,
   ArrowUpRight,
   BarChart3,
   Bitcoin,
   CandlestickChart,
-  Clock3,
   Globe2,
   Search,
   ShieldCheck,
   Star,
-  TrendingUp,
   Wallet,
 } from "lucide-react";
+
 import SectionHeading from "../components/SectionHeading.jsx";
-import GlassButton from "../components/GlassButton.jsx";
 
 const categories = [
   { name: "All Markets", icon: BarChart3 },
@@ -27,61 +24,22 @@ const categories = [
 ];
 
 const instruments = [
-  {
-    symbol: "AAPL",
-    name: "Apple Inc.",
-    category: "Stocks",
-    exchange: "NASDAQ",
-  },
-  {
-    symbol: "MSFT",
-    name: "Microsoft Corporation",
-    category: "Stocks",
-    exchange: "NASDAQ",
-  },
-  {
-    symbol: "GOOGL",
-    name: "Alphabet Inc.",
-    category: "Stocks",
-    exchange: "NASDAQ",
-  },
-  {
-    symbol: "EUR/USD",
-    name: "Euro / US Dollar",
-    category: "Forex",
-    exchange: "FX",
-  },
-  {
-    symbol: "GBP/USD",
-    name: "British Pound / US Dollar",
-    category: "Forex",
-    exchange: "FX",
-  },
-  {
-    symbol: "USD/JPY",
-    name: "US Dollar / Japanese Yen",
-    category: "Forex",
-    exchange: "FX",
-  },
-  {
-    symbol: "BTC",
-    name: "Bitcoin",
-    category: "Crypto",
-    exchange: "Digital Asset",
-  },
-  {
-    symbol: "ETH",
-    name: "Ethereum",
-    category: "Crypto",
-    exchange: "Digital Asset",
-  },
-  {
-    symbol: "SOL",
-    name: "Solana",
-    category: "Crypto",
-    exchange: "Digital Asset",
-  },
+  { symbol: "AAPL", name: "Apple Inc.", category: "Stocks", exchange: "NASDAQ" },
+  { symbol: "MSFT", name: "Microsoft Corporation", category: "Stocks", exchange: "NASDAQ" },
+  { symbol: "GOOGL", name: "Alphabet Inc.", category: "Stocks", exchange: "NASDAQ" },
+  { symbol: "EUR/USD", name: "Euro / US Dollar", category: "Forex", exchange: "FX" },
+  { symbol: "GBP/USD", name: "British Pound / US Dollar", category: "Forex", exchange: "FX" },
+  { symbol: "USD/JPY", name: "US Dollar / Japanese Yen", category: "Forex", exchange: "FX" },
+  { symbol: "BTC", name: "Bitcoin", category: "Crypto", exchange: "Digital Asset" },
+  { symbol: "ETH", name: "Ethereum", category: "Crypto", exchange: "Digital Asset" },
+  { symbol: "SOL", name: "Solana", category: "Crypto", exchange: "Digital Asset" },
 ];
+
+const panelClass =
+  "min-w-0 rounded-2xl border border-tradex-border/80 bg-tradex-card shadow-premium sm:rounded-3xl";
+
+const buttonClass =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition active:scale-[0.98] sm:text-sm";
 
 export default function MarketsPage() {
   const [activeCategory, setActiveCategory] = useState("All Markets");
@@ -120,7 +78,7 @@ export default function MarketsPage() {
   );
 
   return (
-    <div className="space-y-8 pb-4">
+    <div className="min-w-0 space-y-7 pb-6 sm:space-y-9">
 
       {/* Header */}
       <section>
@@ -129,33 +87,34 @@ export default function MarketsPage() {
           title="Markets"
           description="Explore stocks, foreign exchange and digital asset markets."
           action={
-            <Link to="/watchlist">
-              <GlassButton variant="secondary">
-                <Star size={16} />
-                Watchlist
-              </GlassButton>
+            <Link
+              to="/watchlist"
+              className={`${buttonClass} w-fit border-tradex-electric/25 bg-tradex-blue/10 text-tradex-electric hover:bg-tradex-blue/20`}
+            >
+              <Star size={16} />
+              Watchlist
             </Link>
           }
         />
       </section>
 
-      {/* Market status */}
-      <section className="grid gap-4 sm:grid-cols-3">
+      {/* Market Categories */}
+      <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {[
           {
             label: "Stock Markets",
             icon: CandlestickChart,
-            detail: "Provider pending",
+            detail: "Stock market data provider pending",
           },
           {
             label: "Forex Markets",
             icon: Globe2,
-            detail: "Provider pending",
+            detail: "Foreign exchange provider pending",
           },
           {
             label: "Crypto Markets",
             icon: Bitcoin,
-            detail: "Provider pending",
+            detail: "Digital asset provider pending",
           },
         ].map((item, index) => {
           const Icon = item.icon;
@@ -166,23 +125,23 @@ export default function MarketsPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.06 }}
-              className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+              className={`${panelClass} p-4 sm:p-5`}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
                   <Icon size={22} />
                 </div>
 
-                <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-bold text-amber-700">
+                <span className="rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-2.5 py-1.5 text-[9px] font-bold text-tradex-warning sm:text-[10px]">
                   Pending
                 </span>
               </div>
 
-              <h3 className="mt-4 font-extrabold text-slate-900">
+              <h3 className="mt-4 break-words font-extrabold text-white">
                 {item.label}
               </h3>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-2 text-xs leading-5 text-tradex-secondary">
                 {item.detail}
               </p>
             </motion.div>
@@ -190,27 +149,27 @@ export default function MarketsPage() {
         })}
       </section>
 
-      {/* Instrument explorer */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+      {/* Instrument Explorer */}
+      <section className={`${panelClass} p-4 sm:p-6`}>
+        <div className="flex min-w-0 flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tradex-electric sm:text-xs">
               Discover instruments
             </p>
 
-            <h2 className="mt-1 text-xl font-extrabold text-slate-900">
+            <h2 className="mt-1 text-xl font-extrabold text-white sm:text-2xl">
               Market Explorer
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-2 text-xs leading-5 text-tradex-secondary sm:text-sm">
               Search and explore supported instrument categories.
             </p>
           </div>
 
-          <div className="relative w-full sm:max-w-xs">
+          <div className="relative w-full min-w-0 lg:max-w-xs">
             <Search
               size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-tradex-muted"
             />
 
             <input
@@ -219,27 +178,27 @@ export default function MarketsPage() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search symbol or asset..."
               aria-label="Search instruments"
-              className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full rounded-2xl border border-tradex-border bg-tradex-elevated pl-11 pr-4 text-sm text-white outline-none placeholder:text-tradex-muted transition focus:border-tradex-electric focus:ring-2 focus:ring-tradex-electric/15"
             />
           </div>
         </div>
 
-        {/* Category filters */}
-        <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+        {/* Category Filters */}
+        <div className="mt-6 flex min-w-0 gap-2 overflow-x-auto pb-2">
           {categories.map((category) => {
             const Icon = category.icon;
-            const selectedCategory =
-              activeCategory === category.name;
+            const isActive = activeCategory === category.name;
 
             return (
               <button
                 key={category.name}
                 type="button"
                 onClick={() => setActiveCategory(category.name)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-3 text-xs font-bold transition ${
-                  selectedCategory
-                    ? "border-blue-500 bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-blue-50"
+                aria-pressed={isActive}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold transition ${
+                  isActive
+                    ? "border-tradex-green/40 bg-tradex-green text-[#03110A] shadow-green-glow"
+                    : "border-tradex-border bg-tradex-elevated text-tradex-secondary hover:border-tradex-electric/40 hover:text-white"
                 }`}
               >
                 <Icon size={16} />
@@ -249,108 +208,111 @@ export default function MarketsPage() {
           })}
         </div>
 
-        {/* Instruments list */}
-        <div className="mt-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-slate-800">
+        {/* Instruments */}
+        <div className="mt-6 min-w-0">
+          <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-white">
               Available instruments
             </h3>
 
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-tradex-muted">
               {filteredInstruments.length} results
             </span>
           </div>
 
           <div className="space-y-2">
             {filteredInstruments.length > 0 ? (
-              filteredInstruments.map((item, index) => (
-                <motion.div
-                  key={item.symbol}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.025 }}
-                  className={`flex flex-wrap items-center gap-3 rounded-2xl border p-3 transition sm:p-4 ${
-                    selectedInstrument === item.symbol
-                      ? "border-blue-200 bg-blue-50/50"
-                      : "border-slate-100 bg-white hover:bg-slate-50"
-                  }`}
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-blue-600">
-                    {item.category === "Stocks" && (
-                      <CandlestickChart size={21} />
-                    )}
-                    {item.category === "Forex" && (
-                      <Globe2 size={21} />
-                    )}
-                    {item.category === "Crypto" && (
-                      <Bitcoin size={21} />
-                    )}
-                  </div>
+              filteredInstruments.map((item, index) => {
+                const isSelected = selectedInstrument === item.symbol;
+                const isFavorite = favorites.includes(item.symbol);
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSelectedInstrument(item.symbol)
-                    }
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <p className="text-sm font-extrabold text-slate-900">
-                      {item.symbol}
-                    </p>
+                const Icon =
+                  item.category === "Stocks"
+                    ? CandlestickChart
+                    : item.category === "Forex"
+                      ? Globe2
+                      : Bitcoin;
 
-                    <p className="mt-1 truncate text-xs text-slate-500">
-                      {item.name}
-                    </p>
-                  </button>
-
-                  <div className="hidden text-right sm:block">
-                    <p className="text-xs font-semibold text-slate-700">
-                      {item.category}
-                    </p>
-                    <p className="mt-1 text-[10px] text-slate-400">
-                      {item.exchange}
-                    </p>
-                  </div>
-
-                  <span className="rounded-full bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold text-amber-700">
-                    No live data
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => toggleFavorite(item.symbol)}
-                    aria-label={
-                      favorites.includes(item.symbol)
-                        ? `Remove ${item.symbol} from favorites`
-                        : `Add ${item.symbol} to favorites`
-                    }
-                    className={`rounded-xl border p-2.5 transition ${
-                      favorites.includes(item.symbol)
-                        ? "border-amber-200 bg-amber-50 text-amber-500"
-                        : "border-slate-200 bg-white text-slate-400 hover:text-amber-500"
+                return (
+                  <motion.div
+                    key={item.symbol}
+                    initial={{ opacity: 0, y: 7 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.025 }}
+                    className={`flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border p-3 transition sm:p-4 ${
+                      isSelected
+                        ? "border-tradex-electric/40 bg-tradex-blue/10"
+                        : "border-tradex-border/70 bg-tradex-elevated/50 hover:border-tradex-electric/30"
                     }`}
                   >
-                    <Star
-                      size={17}
-                      fill={
-                        favorites.includes(item.symbol)
-                          ? "currentColor"
-                          : "none"
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric sm:h-11 sm:w-11">
+                      <Icon size={21} />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedInstrument(item.symbol)}
+                      aria-pressed={isSelected}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <p className="text-sm font-extrabold text-white">
+                        {item.symbol}
+                      </p>
+
+                      <p className="mt-1 break-words text-xs text-tradex-secondary">
+                        {item.name}
+                      </p>
+                    </button>
+
+                    <div className="hidden min-w-0 text-right sm:block">
+                      <p className="text-xs font-semibold text-tradex-secondary">
+                        {item.category}
+                      </p>
+
+                      <p className="mt-1 text-[10px] text-tradex-muted">
+                        {item.exchange}
+                      </p>
+                    </div>
+
+                    <span className="rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-2 py-1.5 text-[9px] font-bold text-tradex-warning sm:text-[10px]">
+                      No live data
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(item.symbol)}
+                      aria-label={
+                        isFavorite
+                          ? `Remove ${item.symbol} from favorites`
+                          : `Add ${item.symbol} to favorites`
                       }
-                    />
-                  </button>
-                </motion.div>
-              ))
+                      aria-pressed={isFavorite}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
+                        isFavorite
+                          ? "border-tradex-warning/30 bg-tradex-warning/10 text-tradex-warning"
+                          : "border-tradex-border bg-tradex-card text-tradex-muted hover:text-tradex-warning"
+                      }`}
+                    >
+                      <Star
+                        size={17}
+                        fill={isFavorite ? "currentColor" : "none"}
+                      />
+                    </button>
+                  </motion.div>
+                );
+              })
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-200 px-5 py-12 text-center">
+              <div className="rounded-2xl border border-dashed border-tradex-border bg-tradex-elevated/50 px-5 py-12 text-center">
                 <Search
                   size={30}
-                  className="mx-auto text-slate-300"
+                  className="mx-auto text-tradex-muted"
                 />
-                <h3 className="mt-3 font-bold text-slate-800">
+
+                <h3 className="mt-3 font-bold text-white">
                   No instruments found
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
+
+                <p className="mt-2 text-xs text-tradex-secondary">
                   Try another symbol or category.
                 </p>
               </div>
@@ -359,49 +321,49 @@ export default function MarketsPage() {
         </div>
       </section>
 
-      {/* Selected instrument chart */}
-      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+      {/* Selected Instrument Chart */}
+      <section className={`${panelClass} min-w-0 overflow-hidden p-4 sm:p-6`}>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tradex-electric sm:text-xs">
               Instrument overview
             </p>
 
-            <h2 className="mt-1 text-xl font-extrabold text-slate-900">
+            <h2 className="mt-1 break-words text-xl font-extrabold text-white sm:text-2xl">
               {selected?.symbol || "Select an instrument"}
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 break-words text-xs text-tradex-secondary">
               {selected?.name || "Choose an instrument above"}
             </p>
           </div>
 
-          <span className="rounded-full bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">
+          <span className="rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-3 py-2 text-[10px] font-bold text-tradex-warning">
             Live feed disconnected
           </span>
         </div>
 
-        <div className="mt-5 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
+        <div className="mt-5 flex min-h-64 min-w-0 flex-col items-center justify-center rounded-2xl border border-dashed border-tradex-border bg-tradex-background/70 p-5 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
             <BarChart3 size={30} />
           </div>
 
-          <h3 className="mt-4 font-bold text-slate-800">
+          <h3 className="mt-4 font-bold text-white">
             Advanced Trading Chart
           </h3>
 
-          <p className="mt-2 max-w-md text-xs leading-5 text-slate-500">
+          <p className="mt-2 max-w-md text-xs leading-5 text-tradex-secondary">
             Candlestick charts, multiple timeframes, technical indicators,
             drawing tools and market volume will appear after verified
             market-data integration.
           </p>
 
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <div className="mt-5 flex max-w-full flex-wrap justify-center gap-2">
             {["1m", "5m", "15m", "1H", "4H", "1D", "1W"].map(
               (timeframe) => (
                 <span
                   key={timeframe}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-400"
+                  className="rounded-lg border border-tradex-border bg-tradex-elevated px-3 py-2 text-[10px] font-bold text-tradex-muted"
                 >
                   {timeframe}
                 </span>
@@ -411,43 +373,45 @@ export default function MarketsPage() {
         </div>
       </section>
 
-      {/* Security */}
-      <section className="rounded-3xl border border-emerald-100 bg-emerald-50/60 p-5">
-        <div className="flex items-center gap-3">
-          <ShieldCheck size={22} className="text-emerald-700" />
+      {/* Security Notice */}
+      <section className="rounded-2xl border border-tradex-success/20 bg-tradex-success/5 p-4 sm:rounded-3xl sm:p-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <ShieldCheck size={22} className="shrink-0 text-tradex-success" />
 
-          <h3 className="font-extrabold text-emerald-900">
+          <h3 className="font-extrabold text-white">
             Verified market information
           </h3>
         </div>
 
-        <p className="mt-2 text-sm leading-6 text-emerald-800/80">
+        <p className="mt-3 text-xs leading-6 text-tradex-secondary sm:text-sm">
           Market prices, charts and trading signals will be sourced from
           verified providers. This page currently uses an instrument
           catalogue preview, not live market data.
         </p>
       </section>
 
-      {/* Related tools */}
-      <section className="grid gap-3 sm:grid-cols-2">
-        <Link to="/watchlist">
-          <GlassButton variant="secondary" fullWidth>
-            <Star size={17} />
-            Open Watchlist
-            <ArrowUpRight size={16} />
-          </GlassButton>
+      {/* Related Tools */}
+      <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+        <Link
+          to="/watchlist"
+          className={`${buttonClass} border-tradex-electric/25 bg-tradex-blue/10 text-tradex-electric hover:bg-tradex-blue/20`}
+        >
+          <Star size={17} />
+          Open Watchlist
+          <ArrowUpRight size={16} />
         </Link>
 
-        <Link to="/orders">
-          <GlassButton variant="secondary" fullWidth>
-            <Wallet size={17} />
-            View Orders
-            <ArrowUpRight size={16} />
-          </GlassButton>
+        <Link
+          to="/orders"
+          className={`${buttonClass} border-tradex-border bg-tradex-elevated text-tradex-secondary hover:border-tradex-electric/40 hover:text-white`}
+        >
+          <Wallet size={17} />
+          View Orders
+          <ArrowUpRight size={16} />
         </Link>
       </section>
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-[10px] leading-5 text-tradex-muted sm:text-xs">
         SPL TradeX Pro · Market data provider integration pending.
       </p>
     </div>
