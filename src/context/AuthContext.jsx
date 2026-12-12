@@ -99,7 +99,7 @@ export function AuthProvider({ children }) {
       const normalizedName = fullName.trim();
 
       if (!user) {
-        throw new Error("Please verify your email first.");
+        throw new Error("Please verify your email or sign in with Google first.");
       }
 
       if (normalizedName.length < 2) {
@@ -118,6 +118,17 @@ export function AuthProvider({ children }) {
       });
 
       if (error) throw error;
+
+      const { error: completionError } = await supabase.rpc(
+        "complete_spl_registration",
+        {
+          p_full_name: normalizedName,
+        }
+      );
+
+      if (completionError) {
+        throw completionError;
+      }
 
       setUser(data.user);
 
