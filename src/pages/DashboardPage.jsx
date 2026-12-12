@@ -11,16 +11,16 @@ import {
   BriefcaseBusiness,
   CandlestickChart,
   Clock3,
+  Eye,
   Globe2,
   ShieldCheck,
   Wallet,
   TrendingUp,
   Bell,
-  Eye,
 } from "lucide-react";
+
 import StatCard from "../components/StatCard.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import GlassButton from "../components/GlassButton.jsx";
 
 const marketCategories = [
   {
@@ -28,21 +28,18 @@ const marketCategories = [
     description: "Explore global stock markets",
     icon: CandlestickChart,
     path: "/markets",
-    color: "blue",
   },
   {
     name: "Forex",
     description: "Explore currency pairs",
     icon: Globe2,
     path: "/markets",
-    color: "emerald",
   },
   {
     name: "Crypto",
     description: "Explore digital assets",
     icon: Bitcoin,
     path: "/markets",
-    color: "violet",
   },
 ];
 
@@ -73,95 +70,114 @@ const quickActions = [
   },
 ];
 
+const cardClass =
+  "min-w-0 rounded-2xl border border-tradex-border/80 bg-tradex-card shadow-premium sm:rounded-3xl";
+
+const linkClass =
+  "inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition active:scale-[0.98]";
+
 export default function DashboardPage() {
   return (
-    <div className="space-y-8 pb-4">
+    <div className="min-w-0 space-y-7 pb-6 sm:space-y-9">
 
       {/* Welcome Header */}
-      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-blue-600">
+      <section className="flex min-w-0 flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-tradex-electric sm:text-xs">
             Your trading workspace
           </p>
 
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-            Welcome to <span className="text-blue-600">TradeX Pro</span>
+          <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
+            Welcome to{" "}
+            <span className="text-tradex-electric">
+              TradeX Pro
+            </span>
           </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-xs leading-6 text-tradex-secondary sm:text-sm">
             Your markets, portfolio and trading tools in one place.
           </p>
         </div>
 
-        <Link to="/notifications">
-          <GlassButton variant="secondary">
-            <Bell size={17} />
-            Notifications
-          </GlassButton>
+        <Link
+          to="/notifications"
+          className={`${linkClass} w-fit shrink-0 border-tradex-border bg-tradex-elevated text-tradex-electric hover:border-tradex-electric/50`}
+        >
+          <Bell size={17} />
+          Notifications
         </Link>
       </section>
 
       {/* Premium Hero */}
       <motion.section
-        initial={{ opacity: 0, y: 15 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="relative overflow-hidden rounded-[30px] border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-6 shadow-[0_15px_45px_rgba(37,99,235,0.08)] sm:p-9"
+        transition={{ duration: 0.35 }}
+        className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-tradex-electric/25 bg-gradient-to-br from-[#0B2850] via-[#071A35] to-[#061226] p-5 shadow-blue-glow sm:rounded-[30px] sm:p-7 lg:p-9"
       >
-        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-blue-300/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-emerald-300/20 blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-tradex-blue/20 blur-3xl"
+        />
 
-        <div className="relative z-10 flex flex-col justify-between gap-7 md:flex-row md:items-center">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-3 py-2 text-xs font-bold text-blue-700 shadow-sm backdrop-blur-xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 left-1/4 -z-10 h-52 w-52 rounded-full bg-tradex-green/10 blur-3xl"
+        />
+
+        <div className="relative z-10 flex min-w-0 flex-col justify-between gap-7 md:flex-row md:items-center">
+          <div className="min-w-0 max-w-2xl">
+            <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-tradex-electric/25 bg-tradex-blue/10 px-3 py-2 text-[10px] font-bold text-tradex-electric sm:text-xs">
               <Activity size={15} />
               Professional trading workspace
             </span>
 
-            <h2 className="mt-5 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+            <h2 className="mt-5 break-words text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
               Explore global markets.
-              <span className="block text-blue-600">
+              <span className="mt-1 block text-tradex-electric">
                 Stay in control.
               </span>
             </h2>
 
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
+            <p className="mt-3 max-w-xl text-xs leading-6 text-tradex-secondary sm:text-sm">
               Access market categories, manage your watchlist and
               monitor your portfolio from one professional workspace.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/markets">
-                <GlassButton>
-                  <CandlestickChart size={18} />
-                  Explore Markets
-                </GlassButton>
+            <div className="mt-6 flex min-w-0 flex-wrap gap-3">
+              <Link
+                to="/markets"
+                className={`${linkClass} border-tradex-green/30 bg-tradex-green text-[#03110A] shadow-green-glow hover:bg-[#55FF35]`}
+              >
+                <CandlestickChart size={18} />
+                Explore Markets
               </Link>
 
-              <Link to="/portfolio">
-                <GlassButton variant="secondary">
-                  View Portfolio
-                  <ArrowUpRight size={17} />
-                </GlassButton>
+              <Link
+                to="/portfolio"
+                className={`${linkClass} border-tradex-electric/30 bg-tradex-blue/15 text-white hover:bg-tradex-blue/25`}
+              >
+                View Portfolio
+                <ArrowUpRight size={17} />
               </Link>
             </div>
           </div>
 
-          <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-[32px] border border-white bg-white/75 text-blue-600 shadow-[inset_0_3px_10px_rgba(255,255,255,0.95),0_15px_35px_rgba(37,99,235,0.12)] backdrop-blur-2xl md:mx-0 md:h-36 md:w-36">
-            <BarChart3 size={58} strokeWidth={1.5} />
+          <div className="mx-auto flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-tradex-electric/30 bg-tradex-blue/15 text-tradex-electric shadow-blue-glow sm:h-32 sm:w-32 md:mx-0 lg:h-36 lg:w-36">
+            <BarChart3 size={52} strokeWidth={1.5} />
           </div>
         </div>
       </motion.section>
 
       {/* Account Overview */}
-      <section>
+      <section className="min-w-0">
         <SectionHeading
           eyebrow="Account overview"
           title="Your account"
-          description="Your verified account figures will appear after secure integrations."
+          description="Verified account figures will appear after secure integrations."
         />
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
           <StatCard
             title="Account Balance"
             value="Not connected"
@@ -193,7 +209,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Markets */}
-      <section>
+      <section className="min-w-0">
         <SectionHeading
           eyebrow="Global opportunities"
           title="Explore Markets"
@@ -201,53 +217,52 @@ export default function DashboardPage() {
           action={
             <Link
               to="/markets"
-              className="text-sm font-bold text-blue-600 hover:text-blue-800"
+              className="inline-flex min-h-10 items-center text-xs font-bold text-tradex-electric hover:text-white sm:text-sm"
             >
-              View all markets →
+              View all markets
+              <ArrowUpRight size={16} className="ml-1" />
             </Link>
           }
         />
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {marketCategories.map((market, index) => {
             const Icon = market.icon;
 
             return (
               <motion.div
                 key={market.name}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.08 }}
-                whileHover={{ y: -4 }}
-                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04)] transition-shadow hover:shadow-lg"
+                transition={{ delay: index * 0.06 }}
+                whileHover={{ y: -3 }}
+                className={`${cardClass} group p-4 transition-colors hover:border-tradex-electric/40 sm:p-5`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                    <Icon size={24} />
+                <div className="flex min-w-0 items-center justify-between gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric sm:h-12 sm:w-12">
+                    <Icon size={23} />
                   </div>
 
-                  <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-bold text-amber-700">
+                  <span className="rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-2.5 py-1.5 text-[9px] font-bold text-tradex-warning sm:text-[10px]">
                     Data pending
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-lg font-extrabold text-slate-900">
+                <h3 className="mt-5 text-base font-extrabold text-white sm:text-lg">
                   {market.name}
                 </h3>
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-xs leading-5 text-tradex-secondary sm:text-sm">
                   {market.description}
                 </p>
 
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <Link to={market.path}>
-                    <GlassButton
-                      variant="secondary"
-                      fullWidth
-                    >
-                      Explore {market.name}
-                      <ArrowUpRight size={16} />
-                    </GlassButton>
+                <div className="mt-5 border-t border-tradex-border/70 pt-4">
+                  <Link
+                    to={market.path}
+                    className={`${linkClass} w-full border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric hover:bg-tradex-blue/20`}
+                  >
+                    Explore {market.name}
+                    <ArrowUpRight size={16} />
                   </Link>
                 </div>
               </motion.div>
@@ -257,55 +272,57 @@ export default function DashboardPage() {
       </section>
 
       {/* Chart Preview */}
-      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+      <section className={`${cardClass} min-w-0 overflow-hidden p-4 sm:p-6`}>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tradex-electric sm:text-xs">
               Market intelligence
             </p>
-            <h2 className="mt-1 text-xl font-extrabold text-slate-900">
+
+            <h2 className="mt-1 break-words text-lg font-extrabold text-white sm:text-xl">
               Advanced Market Chart
             </h2>
           </div>
 
-          <span className="rounded-full bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">
+          <span className="rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-3 py-2 text-[10px] font-bold text-tradex-warning">
             Provider pending
           </span>
         </div>
 
-        <div className="mt-5 flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
+        <div className="mt-5 flex min-h-52 min-w-0 flex-col items-center justify-center rounded-2xl border border-dashed border-tradex-border bg-tradex-background/70 p-5 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
             <CandlestickChart size={30} />
           </div>
 
-          <h3 className="mt-4 font-bold text-slate-800">
+          <h3 className="mt-4 text-sm font-bold text-white sm:text-base">
             Professional charts coming online
           </h3>
 
-          <p className="mt-2 max-w-md text-xs leading-5 text-slate-500">
+          <p className="mt-2 max-w-md text-xs leading-5 text-tradex-secondary">
             Live candles, indicators, timeframes and technical analysis
             will be enabled after a verified market-data provider is connected.
           </p>
 
-          <Link to="/markets" className="mt-4">
-            <GlassButton variant="secondary">
-              Open Markets
-              <ArrowUpRight size={16} />
-            </GlassButton>
+          <Link
+            to="/markets"
+            className={`${linkClass} mt-4 border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric hover:bg-tradex-blue/20`}
+          >
+            Open Markets
+            <ArrowUpRight size={16} />
           </Link>
         </div>
       </section>
 
-      {/* Quick Actions */}
-      <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      {/* Quick Actions and Platform Status */}
+      <section className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:gap-5">
+        <div className={`${cardClass} min-w-0 p-4 sm:p-6`}>
           <SectionHeading
             eyebrow="Quick access"
             title="Your tools"
             description="Open your main platform sections."
           />
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
             {quickActions.map((action) => {
               const Icon = action.icon;
 
@@ -313,24 +330,25 @@ export default function DashboardPage() {
                 <Link
                   key={action.label}
                   to={action.path}
-                  className="group flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:border-blue-200 hover:bg-blue-50/60"
+                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-tradex-border/70 bg-tradex-elevated/70 p-3 transition hover:border-tradex-electric/40 hover:bg-tradex-blue/10 sm:p-4"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white bg-white text-blue-600 shadow-sm transition group-hover:scale-105">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric transition group-hover:scale-105 sm:h-11 sm:w-11">
                     <Icon size={20} />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-slate-800">
+                    <h3 className="break-words text-xs font-bold text-white sm:text-sm">
                       {action.label}
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500">
+
+                    <p className="mt-1 break-words text-[10px] leading-5 text-tradex-muted sm:text-xs">
                       {action.description}
                     </p>
                   </div>
 
                   <ArrowUpRight
                     size={17}
-                    className="text-slate-400 transition group-hover:text-blue-600"
+                    className="shrink-0 text-tradex-muted transition group-hover:text-tradex-electric"
                   />
                 </Link>
               );
@@ -338,45 +356,53 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className={`${cardClass} min-w-0 p-4 sm:p-6`}>
           <SectionHeading
             eyebrow="Platform status"
             title="Security & services"
           />
 
-          <div className="flex items-start gap-3 rounded-2xl bg-emerald-50 p-4">
-            <ShieldCheck size={22} className="shrink-0 text-emerald-700" />
+          <div className="flex min-w-0 items-start gap-3 rounded-2xl border border-tradex-success/20 bg-tradex-success/5 p-3 sm:p-4">
+            <ShieldCheck
+              size={22}
+              className="shrink-0 text-tradex-success"
+            />
 
-            <div>
-              <h3 className="text-sm font-bold text-emerald-900">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-white">
                 Security first
               </h3>
-              <p className="mt-1 text-xs leading-5 text-emerald-800/80">
+
+              <p className="mt-1 text-xs leading-5 text-tradex-secondary">
                 Real-money transactions require verified, authorized
                 financial and broker integrations.
               </p>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 p-4">
-            <Clock3 size={20} className="text-amber-600" />
-            <div>
-              <p className="text-sm font-bold text-slate-800">
+          <div className="mt-3 flex min-w-0 items-center gap-3 rounded-2xl border border-tradex-border/70 bg-tradex-elevated/60 p-3 sm:p-4">
+            <Clock3 size={20} className="shrink-0 text-tradex-warning" />
+
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-white">
                 Market data
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+
+              <p className="mt-1 text-xs text-tradex-muted">
                 Waiting for provider connection
               </p>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 p-4">
-            <Wallet size={20} className="text-blue-600" />
-            <div>
-              <p className="text-sm font-bold text-slate-800">
+          <div className="mt-3 flex min-w-0 items-center gap-3 rounded-2xl border border-tradex-border/70 bg-tradex-elevated/60 p-3 sm:p-4">
+            <Wallet size={20} className="shrink-0 text-tradex-electric" />
+
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-white">
                 Trading services
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+
+              <p className="mt-1 text-xs text-tradex-muted">
                 Secure integration pending
               </p>
             </div>
@@ -384,7 +410,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="px-2 text-center text-[10px] leading-5 text-tradex-muted sm:text-xs">
         SPL TradeX Pro · Live market data and real-money trading are not yet connected.
       </p>
     </div>
