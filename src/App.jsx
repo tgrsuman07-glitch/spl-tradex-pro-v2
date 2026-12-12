@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 
 import DashboardLayout from "./layouts/DashboardLayout.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 import DashboardPage from "./pages/DashboardPage.jsx";
 import MarketsPage from "./pages/MarketsPage.jsx";
@@ -26,21 +27,23 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Authentication Pages */}
+        {/* Public Authentication Pages */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* Main Dashboard */}
-        <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="markets" element={<MarketsPage />} />
-          <Route path="portfolio" element={<PortfolioPage />} />
-          <Route path="wallet" element={<WalletPage />} />
-          <Route path="orders" element={<OrdersPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route path="profile" element={<ProfilePage />} />
-          <Route path="watchlist" element={<WatchlistPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
+        {/* Protected Dashboard Pages */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<DashboardLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="markets" element={<MarketsPage />} />
+            <Route path="portfolio" element={<PortfolioPage />} />
+            <Route path="wallet" element={<WalletPage />} />
+            <Route path="orders" element={<OrdersPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="watchlist" element={<WatchlistPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+          </Route>
         </Route>
 
         {/* Invalid Routes */}
