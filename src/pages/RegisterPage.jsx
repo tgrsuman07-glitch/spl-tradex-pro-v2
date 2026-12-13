@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   TrendingUp,
   CheckCircle2,
+  LogOut,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -26,6 +27,7 @@ export default function RegisterPage() {
     verifyEmailOtp,
     completeRegistration,
     signInWithGoogle,
+    signOut,
   } = useAuth();
 
   const [step, setStep] = useState(1);
@@ -71,8 +73,10 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      await requestEmailOtp(email);
-      setEmail(email.trim().toLowerCase());
+      const normalizedEmail = email.trim().toLowerCase();
+      await requestEmailOtp(normalizedEmail);
+      setEmail(normalizedEmail);
+      setOtp("");
       setStep(2);
       setSuccess("Verification code sent. Please check your email.");
     } catch (err) {
@@ -119,6 +123,32 @@ export default function RegisterPage() {
         err.message ||
           "Google sign-in is unavailable. Please try email registration."
       );
+      setLoading(false);
+    }
+  };
+
+  const handleAccountSignOut = async () => {
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      await signOut();
+
+      setStep(1);
+      setEmail("");
+      setOtp("");
+      setFullName("");
+      setPassword("");
+      setConfirmPassword("");
+      setShowPassword(false);
+
+      setSuccess(
+        "Signed out successfully. You can now use another email address."
+      );
+    } catch (err) {
+      setError(err.message || "Unable to sign out.");
+    } finally {
       setLoading(false);
     }
   };
@@ -176,11 +206,7 @@ export default function RegisterPage() {
     return <Navigate to="/" replace />;
   }
 
-  const steps = [
-    "Email",
-    "Verification",
-    "Create Password",
-  ];
+  const steps = ["Email", "Verification", "Create Password"];
 
   return (
     <main className="relative flex min-h-screen min-h-[100dvh] items-center justify-center overflow-hidden bg-[#020817] px-4 py-10 text-white sm:px-6">
@@ -217,6 +243,28 @@ export default function RegisterPage() {
             </p>
           </div>
 
+          {isAuthenticated && !isRegistrationComplete && (
+            <div className="mb-5 rounded-xl border border-[#00B8FF]/30 bg-[#020817]/80 p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#00B8FF]">
+                Currently Signed In
+              </p>
+
+              <p className="break-all text-sm font-bold text-white">
+                {user?.email || email || "Email unavailable"}
+              </p>
+
+              <button
+                type="button"
+                onClick={handleAccountSignOut}
+                disabled={loading}
+                className="mt-3 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
+              >
+                <LogOut size={15} />
+                {loading ? "Signing Out..." : "Sign Out"}
+              </button>
+            </div>
+          )}
+
           <div className="mb-7 grid grid-cols-3 gap-2">
             {steps.map((label, index) => {
               const number = index + 1;
@@ -245,7 +293,10 @@ export default function RegisterPage() {
             <div className="space-y-5">
               <form onSubmit={handleSendOtp} className="space-y-5">
                 <div>
-                  <label htmlFor="register-email" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
+                  <label
+                    htmlFor="register-email"
+                    className="mb-2 block text-sm font-semibold text-[#DCE8F5]"
+                  >
                     Email Address
                   </label>
 
@@ -306,7 +357,10 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="register-otp" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
+                <label
+                  htmlFor="register-otp"
+                  className="mb-2 block text-sm font-semibold text-[#DCE8F5]"
+                >
                   8-Digit Verification Code
                 </label>
 
@@ -368,7 +422,10 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="register-name" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
+                <label
+                  htmlFor="register-name"
+                  className="mb-2 block text-sm font-semibold text-[#DCE8F5]"
+                >
                   Full Name
                 </label>
 
@@ -390,7 +447,10 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="register-password" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
+                <label
+                  htmlFor="register-password"
+                  className="mb-2 block text-sm font-semibold text-[#DCE8F5]"
+                >
                   Create Password
                 </label>
 
@@ -421,7 +481,10 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="register-confirm-password" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
+                <label
+                  htmlFor="register-confirm-password"
+                  className="mb-2 block text-sm font-semibold text-[#DCE8F5]"
+                >
                   Confirm Password
                 </label>
 
@@ -448,13 +511,19 @@ export default function RegisterPage() {
           )}
 
           {error && (
-            <div role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm leading-5 text-red-300">
+            <div
+              role="alert"
+              className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm leading-5 text-red-300"
+            >
               {error}
             </div>
           )}
 
           {success && (
-            <div role="status" className="mt-5 rounded-xl border border-green-500/25 bg-green-500/10 p-3 text-sm leading-5 text-green-300">
+            <div
+              role="status"
+              className="mt-5 rounded-xl border border-green-500/25 bg-green-500/10 p-3 text-sm leading-5 text-green-300"
+            >
               {success}
             </div>
           )}
@@ -466,7 +535,10 @@ export default function RegisterPage() {
 
           <p className="mt-6 text-center text-sm text-[#A8B8CC]">
             Already registered?{" "}
-            <Link to="/login" className="font-bold text-[#39FF14] hover:underline">
+            <Link
+              to="/login"
+              className="font-bold text-[#39FF14] hover:underline"
+            >
               Sign In
             </Link>
           </p>
