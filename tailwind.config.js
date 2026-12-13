@@ -1,5 +1,6 @@
 
 /** @type {import('tailwindcss').Config} */
+
 export default {
   content: [
     "./index.html",
@@ -10,39 +11,37 @@ export default {
     extend: {
       colors: {
         tradex: {
-          // Primary brand colors
-          blue: "#087BFF",
-          electric: "#00D9FF",
-          cyan: "#00D9FF",
+          // Dynamic theme colors
+          background: "var(--tx-bg)",
+          dark: "var(--tx-bg)",
+          surface: "var(--tx-surface)",
+          card: "var(--tx-card)",
+          elevated: "var(--tx-card-elevated)",
 
-          // Green accent
-          green: "#00D99A",
-          emerald: "#00D99A",
+          // Brand colors
+          blue: "var(--tx-blue)",
+          electric: "var(--tx-electric)",
+          cyan: "var(--tx-cyan)",
 
-          // Dark theme
-          dark: "#020817",
-          background: "#020817",
-          surface: "#06152A",
-          card: "#071D35",
-          elevated: "#0A2340",
+          // Accent colors
+          green: "var(--tx-green)",
+          emerald: "var(--tx-emerald)",
+          gold: "var(--tx-gold)",
+          purple: "var(--tx-purple)",
 
-          // Text colors
-          light: "#A8B8CC",
-          text: "#F4F8FF",
-          secondary: "#A8B8CC",
-          muted: "#71839B",
+          // Typography
+          text: "var(--tx-text)",
+          light: "var(--tx-secondary)",
+          secondary: "var(--tx-secondary)",
+          muted: "var(--tx-muted)",
 
           // Borders
-          border: "#173A5C",
+          border: "var(--tx-border)",
 
-          // Status colors
-          success: "#00D99A",
-          warning: "#FFC247",
-          danger: "#FF5D73",
-
-          // Premium accents
-          gold: "#FFC247",
-          purple: "#9B6BFF",
+          // Status
+          success: "var(--tx-success)",
+          warning: "var(--tx-warning)",
+          danger: "var(--tx-danger)",
         },
       },
 
@@ -52,42 +51,42 @@ export default {
       },
 
       boxShadow: {
-        premium: "0 12px 40px rgba(0, 0, 0, 0.30)",
+        premium: "var(--tx-shadow-card)",
 
-        glow: "0 0 25px rgba(8, 123, 255, 0.22)",
+        glow: "0 0 25px rgba(40, 120, 240, 0.18)",
 
         "green-glow":
-          "0 0 25px rgba(0, 217, 154, 0.18)",
+          "0 0 25px rgba(14, 170, 120, 0.18)",
 
         "blue-glow":
-          "0 0 25px rgba(0, 217, 255, 0.18)",
+          "0 0 25px rgba(40, 120, 240, 0.18)",
 
         "gold-glow":
-          "0 0 25px rgba(255, 194, 71, 0.16)",
+          "0 0 25px rgba(233, 166, 56, 0.16)",
 
         "card-premium":
-          "0 18px 45px rgba(0, 0, 0, 0.25)",
+          "var(--tx-shadow-card)",
       },
 
       backgroundImage: {
         "tradex-gradient":
-          "linear-gradient(135deg, #087BFF, #00D9FF)",
+          "linear-gradient(135deg, var(--tx-blue), var(--tx-electric))",
 
         "tradex-green-gradient":
-          "linear-gradient(135deg, #00D99A, #00A878)",
+          "linear-gradient(135deg, var(--tx-green), var(--tx-emerald))",
 
         "tradex-dark-gradient":
-          "linear-gradient(145deg, #0A2340, #06152A)",
+          "linear-gradient(145deg, var(--tx-card-elevated), var(--tx-surface))",
 
         "tradex-gold-gradient":
-          "linear-gradient(135deg, #FFC247, #E69B24)",
+          "linear-gradient(135deg, var(--tx-gold), #E69B24)",
 
         "tradex-panel-gradient":
-          "linear-gradient(145deg, rgba(10,35,64,0.95), rgba(6,21,42,0.95))",
+          "linear-gradient(145deg, var(--tx-card-elevated), var(--tx-surface))",
       },
 
       transitionTimingFunction: {
-        "premium": "cubic-bezier(0.22, 1, 0.36, 1)",
+        premium: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
 
       transitionDuration: {
