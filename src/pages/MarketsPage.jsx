@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -7,22 +7,22 @@ import {
   BarChart3,
   Bitcoin,
   CandlestickChart,
-  Check,
   ChevronDown,
   Clock3,
   Globe2,
   LineChart,
-  Maximize2,
+  PencilRuler,
   Search,
   ShieldCheck,
   Star,
   Wallet,
   Waves,
-  PencilRuler,
   Activity,
+  RefreshCw,
 } from "lucide-react";
 
 import SectionHeading from "../components/SectionHeading.jsx";
+import { supabase } from "../lib/supabase.js";
 
 const categories = [
   { name: "All Markets", icon: BarChart3 },
@@ -38,12 +38,18 @@ const instruments = [
   { symbol: "EUR/USD", name: "Euro / US Dollar", category: "Forex", exchange: "FX" },
   { symbol: "GBP/USD", name: "British Pound / US Dollar", category: "Forex", exchange: "FX" },
   { symbol: "USD/JPY", name: "US Dollar / Japanese Yen", category: "Forex", exchange: "FX" },
-  { symbol: "BTC", name: "Bitcoin", category: "Crypto", exchange: "Digital Asset" },
-  { symbol: "ETH", name: "Ethereum", category: "Crypto", exchange: "Digital Asset" },
-  { symbol: "SOL", name: "Solana", category: "Crypto", exchange: "Digital Asset" },
+  { symbol: "BTC", name: "Bitcoin", category: "Crypto", exchange: "CoinGecko" },
+  { symbol: "ETH", name: "Ethereum", category: "Crypto", exchange: "CoinGecko" },
+  { symbol: "SOL", name: "Solana", category: "Crypto", exchange: "CoinGecko" },
 ];
 
 const timeframes = ["1m", "5m", "15m", "30m", "1H", "4H", "1D", "1W", "1M"];
+
+const cryptoIds = {
+  BTC: "bitcoin",
+  ETH: "ethereum",
+  SOL: "solana",
+};
 
 const panelClass =
   "min-w-0 rounded-2xl border border-tradex-border/80 bg-tradex-card shadow-premium sm:rounded-3xl";
@@ -51,14 +57,106 @@ const panelClass =
 const buttonClass =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition active:scale-[0.98] sm:text-sm";
 
+function formatPrice(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  }).format(value);
+}
+
+function formatPercent(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+
+  return `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
+}
+
+function formatDate(value) {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not available";
+
+  return date.toLocaleString();
+}
+
 export default function MarketsPage() {
   const [activeCategory, setActiveCategory] = useState("All Markets");
   const [search, setSearch] = useState("");
-  const [selectedInstrument, setSelectedInstrument] = useState("AAPL");
+  const [selectedInstrument, setSelectedInstrument] = useState("BTC");
   const [favorites, setFavorites] = useState(["AAPL", "BTC"]);
   const [activeTimeframe, setActiveTimeframe] = useState("1D");
   const [chartType, setChartType] = useState("Candles");
   const [showTools, setShowTools] = useState(false);
+
+  const [cryptoData, setCryptoData] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [marketError, setMarketError] = useState("");
+  const [fetchedAt, setFetchedAt] = useState("");
+
+  const fetchMarketData = useCallback(async (manual = false) => {
+    if (manual) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
+    setMarketError("");
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "crypto-market-data",
+        { method: "GET" }
+      );
+
+      if (error) {
+        throw error;
+      }
+
+      if (!data?.success || !Array.isArray(data.data)) {
+        throw new Error("Invalid market data response.");
+      }
+
+      const nextData = {};
+
+      for (const coin of data.data) {
+        const symbol = String(coin.symbol || "").toUpperCase();
+
+        if (
+          !["BTC", "ETH", "SOL"].includes(symbol) ||
+          typeof coin.current_price !== "number"
+        ) {
+          continue;
+        }
+
+        nextData[symbol] = coin;
+      }
+
+      if (!nextData.BTC || !nextData.ETH || !nextData.SOL) {
+        throw new Error("Some cryptocurrency data is missing.");
+      }
+
+      setCryptoData(nextData);
+      setFetchedAt(data.fetched_at || new Date().toISOString());
+    } catch (error) {
+      console.error("Crypto market data error:", error);
+
+      setMarketError(
+        "Live market data unavailable. Please try again."
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMarketData(false);
+  }, [fetchMarketData]);
 
   const filteredInstruments = useMemo(() => {
     return instruments.filter((item) => {
@@ -90,8 +188,12 @@ export default function MarketsPage() {
     (item) => item.symbol === selectedInstrument
   );
 
+  const selectedCrypto = cryptoData[selectedInstrument];
+  const cryptoConnected =
+    Boolean(cryptoData.BTC && cryptoData.ETH && cryptoData.SOL);
+
   return (
-    <div className="min-w-0 space-y-7 pb-6 sm:space-y-9">
+    <div className="min-w-0 space-y-7 pb-10 sm:space-y-9">
       <section>
         <SectionHeading
           eyebrow="Global market explorer"
@@ -115,16 +217,24 @@ export default function MarketsPage() {
             label: "Stock Markets",
             icon: CandlestickChart,
             detail: "Stock market data provider pending",
+            status: "Pending",
+            connected: false,
           },
           {
             label: "Forex Markets",
             icon: Globe2,
             detail: "Foreign exchange provider pending",
+            status: "Pending",
+            connected: false,
           },
           {
             label: "Crypto Markets",
             icon: Bitcoin,
-            detail: "Digital asset provider pending",
+            detail: cryptoConnected
+              ? "CoinGecko market feed connected"
+              : "Connecting verified crypto feed",
+            status: cryptoConnected ? "Live feed" : loading ? "Loading" : "Unavailable",
+            connected: cryptoConnected,
           },
         ].map((item, index) => {
           const Icon = item.icon;
@@ -141,8 +251,15 @@ export default function MarketsPage() {
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
                   <Icon size={22} />
                 </div>
-                <span className="rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-2.5 py-1.5 text-[9px] font-bold text-tradex-warning sm:text-[10px]">
-                  Pending
+
+                <span
+                  className={`rounded-full border px-2.5 py-1.5 text-[9px] font-bold sm:text-[10px] ${
+                    item.connected
+                      ? "border-tradex-success/20 bg-tradex-success/10 text-tradex-success"
+                      : "border-tradex-warning/20 bg-tradex-warning/10 text-tradex-warning"
+                  }`}
+                >
+                  {item.status}
                 </span>
               </div>
 
@@ -216,6 +333,7 @@ export default function MarketsPage() {
             <h3 className="text-sm font-extrabold text-white">
               Available instruments
             </h3>
+
             <span className="text-xs text-tradex-muted">
               {filteredInstruments.length} results
             </span>
@@ -226,6 +344,8 @@ export default function MarketsPage() {
               filteredInstruments.map((item, index) => {
                 const isSelected = selectedInstrument === item.symbol;
                 const isFavorite = favorites.includes(item.symbol);
+                const coin = cryptoData[item.symbol];
+                const isCrypto = item.category === "Crypto";
 
                 const Icon =
                   item.category === "Stocks"
@@ -264,17 +384,48 @@ export default function MarketsPage() {
                       </p>
                     </button>
 
-                    <div className="hidden min-w-0 text-right sm:block">
-                      <p className="text-xs font-semibold text-tradex-secondary">
-                        {item.category}
-                      </p>
-                      <p className="mt-1 text-[10px] text-tradex-muted">
-                        {item.exchange}
-                      </p>
+                    <div className="min-w-0 text-right">
+                      {isCrypto && coin ? (
+                        <>
+                          <p className="text-xs font-extrabold text-white sm:text-sm">
+                            {formatPrice(coin.current_price)}
+                          </p>
+                          <p
+                            className={`mt-1 text-[10px] font-bold ${
+                              coin.price_change_percentage_24h >= 0
+                                ? "text-tradex-success"
+                                : "text-tradex-danger"
+                            }`}
+                          >
+                            {formatPercent(coin.price_change_percentage_24h)}
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-xs font-semibold text-tradex-secondary">
+                            {item.category}
+                          </p>
+                          <p className="mt-1 text-[10px] text-tradex-muted">
+                            {item.exchange}
+                          </p>
+                        </>
+                      )}
                     </div>
 
-                    <span className="rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-2 py-1.5 text-[9px] font-bold text-tradex-warning sm:text-[10px]">
-                      No live data
+                    <span
+                      className={`rounded-full border px-2 py-1.5 text-[9px] font-bold sm:text-[10px] ${
+                        isCrypto && coin
+                          ? "border-tradex-success/20 bg-tradex-success/10 text-tradex-success"
+                          : "border-tradex-warning/20 bg-tradex-warning/10 text-tradex-warning"
+                      }`}
+                    >
+                      {isCrypto
+                        ? coin
+                          ? "Live data"
+                          : loading
+                            ? "Loading"
+                            : "Unavailable"
+                        : "Pending"}
                     </span>
 
                     <button
@@ -329,11 +480,65 @@ export default function MarketsPage() {
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-2 rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-3 py-2 text-[10px] font-bold text-tradex-warning">
-            <span className="h-2 w-2 rounded-full bg-tradex-warning" />
-            Feed disconnected
+          <span
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-bold ${
+              selectedCrypto
+                ? "border-tradex-success/20 bg-tradex-success/10 text-tradex-success"
+                : "border-tradex-warning/20 bg-tradex-warning/10 text-tradex-warning"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                selectedCrypto ? "bg-tradex-success" : "bg-tradex-warning"
+              }`}
+            />
+            {selectedCrypto ? "Crypto feed connected" : "Feed pending"}
           </span>
         </div>
+
+        {selectedCrypto && (
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-tradex-border bg-tradex-elevated/60 p-4">
+              <p className="text-[10px] font-bold uppercase text-tradex-muted">
+                Current price (USD)
+              </p>
+              <p className="mt-2 text-xl font-extrabold text-white">
+                {formatPrice(selectedCrypto.current_price)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-tradex-border bg-tradex-elevated/60 p-4">
+              <p className="text-[10px] font-bold uppercase text-tradex-muted">
+                24H change
+              </p>
+              <p
+                className={`mt-2 text-xl font-extrabold ${
+                  selectedCrypto.price_change_percentage_24h >= 0
+                    ? "text-tradex-success"
+                    : "text-tradex-danger"
+                }`}
+              >
+                {formatPercent(selectedCrypto.price_change_percentage_24h)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-tradex-border bg-tradex-elevated/60 p-4">
+              <p className="text-[10px] font-bold uppercase text-tradex-muted">
+                Market cap (USD)
+              </p>
+              <p className="mt-2 text-xl font-extrabold text-white">
+                {typeof selectedCrypto.market_cap === "number"
+                  ? new Intl.NumberFormat("en-US", {
+                      notation: "compact",
+                      maximumFractionDigits: 2,
+                      style: "currency",
+                      currency: "USD",
+                    }).format(selectedCrypto.market_cap)
+                  : "—"}
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="mt-5 flex min-w-0 flex-col gap-3">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
@@ -458,21 +663,20 @@ export default function MarketsPage() {
             </div>
 
             <h3 className="relative z-10 mt-5 text-lg font-extrabold text-white sm:text-xl">
-              {chartType} chart is ready for data
+              {selectedCrypto
+                ? "Live quote connected"
+                : `${chartType} chart awaiting data`}
             </h3>
 
             <p className="relative z-10 mt-2 max-w-md text-xs leading-6 text-tradex-secondary sm:text-sm">
-              Selected timeframe:{" "}
-              <span className="font-bold text-tradex-electric">
-                {activeTimeframe}
-              </span>
-              . Verified market data connection is required before real chart
-              candles and price movements can be displayed.
+              {selectedCrypto
+                ? "Verified current price and 24-hour market change are available above. Historical chart candles are not connected yet."
+                : "Verified historical market data is required before real chart candles and price movements can be displayed."}
             </p>
 
             <div className="relative z-10 mt-5 inline-flex items-center gap-2 rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-3 py-2 text-[10px] font-bold text-tradex-warning">
               <Clock3 size={13} />
-              Waiting for verified market feed
+              Historical chart feed pending
             </div>
 
             <p className="relative z-10 mt-4 text-[10px] text-tradex-muted">
@@ -485,7 +689,10 @@ export default function MarketsPage() {
               { label: "Chart type", value: chartType },
               { label: "Timeframe", value: activeTimeframe },
               { label: "Indicators", value: "Not connected" },
-              { label: "Market feed", value: "Pending" },
+              {
+                label: "Market feed",
+                value: cryptoConnected ? "Crypto quotes connected" : "Pending",
+              },
             ].map((item) => (
               <div
                 key={item.label}
@@ -503,6 +710,66 @@ export default function MarketsPage() {
         </div>
       </section>
 
+      <section className={`${panelClass} p-4 sm:p-5`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="font-extrabold text-white">Market data status</h3>
+            <p className="mt-1 text-xs text-tradex-secondary">
+              {fetchedAt
+                ? `Last API response: ${formatDate(fetchedAt)}`
+                : "Waiting for first market data response"}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => fetchMarketData(true)}
+            disabled={loading || refreshing}
+            className={`${buttonClass} border-tradex-electric/25 bg-tradex-blue/10 text-tradex-electric hover:bg-tradex-blue/20 disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            <RefreshCw
+              size={15}
+              className={refreshing || loading ? "animate-spin" : ""}
+            />
+            {refreshing || loading ? "Refreshing..." : "Refresh prices"}
+          </button>
+        </div>
+
+        {loading && (
+          <p className="mt-4 text-xs text-tradex-secondary">
+            Loading verified crypto market data...
+          </p>
+        )}
+
+        {marketError && (
+          <p
+            role="alert"
+            className="mt-4 rounded-xl border border-tradex-warning/20 bg-tradex-warning/10 p-3 text-xs text-tradex-warning"
+          >
+            {marketError}
+          </p>
+        )}
+
+        {cryptoConnected && !marketError && (
+          <p className="mt-4 text-xs text-tradex-success">
+            BTC, ETH and SOL market quotes received successfully.
+          </p>
+        )}
+
+        <p className="mt-3 text-[10px] text-tradex-muted">
+          Market data provided by{" "}
+          <a
+            href="https://www.coingecko.com/en/api"
+            target="_blank"
+            rel="noreferrer"
+            className="font-bold text-tradex-electric underline"
+          >
+            CoinGecko
+          </a>
+          . Prices are in USD. Data may be delayed.
+        </p>
+      </section>
+
       <section className="rounded-2xl border border-tradex-success/20 bg-tradex-success/5 p-4 sm:rounded-3xl sm:p-5">
         <div className="flex min-w-0 items-center gap-3">
           <ShieldCheck size={22} className="shrink-0 text-tradex-success" />
@@ -511,9 +778,9 @@ export default function MarketsPage() {
           </h3>
         </div>
         <p className="mt-3 text-xs leading-6 text-tradex-secondary sm:text-sm">
-          Market prices, charts and trading signals will be sourced from
-          verified providers. This page currently uses an instrument catalogue
-          preview, not live market data.
+          Cryptocurrency quotes are fetched from CoinGecko through a protected
+          Supabase Edge Function. Stock and Forex feeds are not connected yet.
+          No simulated prices or trading signals are displayed.
         </p>
       </section>
 
@@ -538,7 +805,7 @@ export default function MarketsPage() {
       </section>
 
       <p className="text-center text-[10px] leading-5 text-tradex-muted sm:text-xs">
-        SPL TradeX Pro · Verified market data integration pending.
+        SPL TradeX Pro · Crypto quotes powered by CoinGecko.
       </p>
     </div>
   );
