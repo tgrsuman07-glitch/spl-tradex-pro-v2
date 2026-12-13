@@ -1,9 +1,16 @@
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
+  Activity,
   BarChart3,
   Bitcoin,
   CandlestickChart,
@@ -12,14 +19,17 @@ import {
   Globe2,
   LineChart,
   PencilRuler,
+  RefreshCw,
   Search,
   ShieldCheck,
   Star,
   Wallet,
-  Waves,
-  Activity,
-  RefreshCw,
 } from "lucide-react";
+import {
+  createChart,
+  CandlestickSeries,
+  LineSeries,
+} from "lightweight-charts";
 
 import SectionHeading from "../components/SectionHeading.jsx";
 import { supabase } from "../lib/supabase.js";
@@ -43,13 +53,23 @@ const instruments = [
   { symbol: "SOL", name: "Solana", category: "Crypto", exchange: "CoinGecko" },
 ];
 
-const timeframes = ["1m", "5m", "15m", "30m", "1H", "4H", "1D", "1W", "1M"];
-
 const cryptoIds = {
   BTC: "bitcoin",
   ETH: "ethereum",
   SOL: "solana",
 };
+
+// These ranges are supported by our current CoinGecko chart function.
+const timeframeDays = {
+  "1D": 1,
+  "1W": 7,
+  "1M": 30,
+  "3M": 90,
+  "6M": 180,
+  "1Y": 365,
+};
+
+const timeframes = Object.keys(timeframeDays);
 
 const panelClass =
   "min-w-0 rounded-2xl border border-tradex-border/80 bg-tradex-card shadow-premium sm:rounded-3xl";
@@ -83,6 +103,120 @@ function formatDate(value) {
   return date.toLocaleString();
 }
 
+function formatCompact(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+
+  return new Intl.NumberFormat("en-US", {
+    notation: "compact",
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+// Real chart renderer. It never generates sample candles.
+function HistoricalChart({ candles, chartType }) {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+
+    if (!container || !Array.isArray(candles) || candles.length === 0) {
+      return undefined;
+    }
+
+    const chart = createChart(container, {
+      width: container.clientWidth,
+      height: 340,
+      layout: {
+        background: { color: "#040D1D" },
+        textColor: "#94A3B8",
+        attributionLogo: true,
+      },
+      grid: {
+        vertLines: { color: "rgba(50, 80, 120, 0.16)" },
+        horzLines: { color: "rgba(50, 80, 120, 0.16)" },
+      },
+      rightPriceScale: {
+        borderColor: "rgba(100, 130, 170, 0.25)",
+      },
+      timeScale: {
+        borderColor: "rgba(100, 130, 170, 0.25)",
+        timeVisible: true,
+        secondsVisible: false,
+      },
+      crosshair: {
+        vertLine: {
+          color: "rgba(35, 153, 255, 0.5)",
+          labelBackgroundColor: "#1264A3",
+        },
+        horzLine: {
+          color: "rgba(35, 153, 255, 0.5)",
+          labelBackgroundColor: "#1264A3",
+        },
+      },
+      localization: {
+        priceFormatter: (price) =>
+          new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: 2,
+          }).format(price),
+      },
+    });
+
+    if (chartType === "Candles") {
+      const series = chart.addSeries(CandlestickSeries, {
+        upColor: "#16C784",
+        downColor: "#EA3943",
+        borderUpColor: "#16C784",
+        borderDownColor: "#EA3943",
+        wickUpColor: "#16C784",
+        wickDownColor: "#EA3943",
+      });
+
+      series.setData(candles);
+    } else {
+      const series = chart.addSeries(LineSeries, {
+        color: "#269BFF",
+        lineWidth: 2,
+        crosshairMarkerVisible: true,
+        priceLineVisible: true,
+      });
+
+      series.setData(
+        candles.map((candle) => ({
+          time: candle.time,
+          value: candle.close,
+        }))
+      );
+    }
+
+    chart.timeScale().fitContent();
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      if (!entries.length) return;
+
+      const width = Math.floor(entries[0].contentRect.width);
+
+      if (width > 0) {
+        chart.applyOptions({ width });
+      }
+    });
+
+    resizeObserver.observe(container);
+
+    return () => {
+      resizeObserver.disconnect();
+      chart.remove();
+    };
+  }, [candles, chartType]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative z-10 min-h-[340px] w-full"
+      aria-label={`${chartType} historical cryptocurrency price chart`}
+    />
+  );
+}
+
 export default function MarketsPage() {
   const [activeCategory, setActiveCategory] = useState("All Markets");
   const [search, setSearch] = useState("");
@@ -97,6 +231,12 @@ export default function MarketsPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [marketError, setMarketError] = useState("");
   const [fetchedAt, setFetchedAt] = useState("");
+
+  const [candles, setCandles] = useState([]);
+  const [chartLoading, setChartLoading] = useState(false);
+  const [chartError, setChartError] = useState("");
+  const [chartFetchedAt, setChartFetchedAt] = useState("");
+  const [chartGranularity, setChartGranularity] = useState("");
 
   const fetchMarketData = useCallback(async (manual = false) => {
     if (manual) {
@@ -113,9 +253,7 @@ export default function MarketsPage() {
         { method: "GET" }
       );
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       if (!data?.success || !Array.isArray(data.data)) {
         throw new Error("Invalid market data response.");
@@ -144,10 +282,7 @@ export default function MarketsPage() {
       setFetchedAt(data.fetched_at || new Date().toISOString());
     } catch (error) {
       console.error("Crypto market data error:", error);
-
-      setMarketError(
-        "Live market data unavailable. Please try again."
-      );
+      setMarketError("Live market data unavailable. Please try again.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -157,6 +292,89 @@ export default function MarketsPage() {
   useEffect(() => {
     fetchMarketData(false);
   }, [fetchMarketData]);
+
+  const fetchChartData = useCallback(async () => {
+    const symbol = selectedInstrument;
+    const days = timeframeDays[activeTimeframe];
+    const coinId = cryptoIds[symbol];
+
+    if (!coinId || !days) {
+      setCandles([]);
+      setChartError(
+        "Historical chart data is currently available only for BTC, ETH and SOL."
+      );
+      setChartLoading(false);
+      setChartGranularity("");
+      return;
+    }
+
+    setChartLoading(true);
+    setChartError("");
+    setCandles([]);
+    setChartGranularity("");
+
+    try {
+      const functionName =
+        `crypto-chart-data?symbol=${encodeURIComponent(symbol)}` +
+        `&days=${encodeURIComponent(String(days))}`;
+
+      const { data, error } = await supabase.functions.invoke(
+        functionName,
+        { method: "GET" }
+      );
+
+      if (error) throw error;
+
+      if (
+        !data?.success ||
+        !Array.isArray(data.data) ||
+        data.data.length === 0
+      ) {
+        throw new Error(
+          data?.error || "Historical chart data is unavailable."
+        );
+      }
+
+      const validCandles = data.data
+        .filter((item) =>
+          Number.isFinite(item.time) &&
+          Number.isFinite(item.open) &&
+          Number.isFinite(item.high) &&
+          Number.isFinite(item.low) &&
+          Number.isFinite(item.close)
+        )
+        .map((item) => ({
+          time: Math.floor(item.time),
+          open: item.open,
+          high: item.high,
+          low: item.low,
+          close: item.close,
+        }))
+        .sort((a, b) => a.time - b.time)
+        .filter((item, index, array) =>
+          index === 0 || item.time > array[index - 1].time
+        );
+
+      if (validCandles.length === 0) {
+        throw new Error("No valid chart candles were received.");
+      }
+
+      setCandles(validCandles);
+      setChartGranularity(data.granularity || "Provider supplied");
+      setChartFetchedAt(data.fetched_at || new Date().toISOString());
+    } catch (error) {
+      console.error("Historical chart data error:", error);
+      setChartError(
+        "Historical chart data unavailable. Please try refreshing."
+      );
+    } finally {
+      setChartLoading(false);
+    }
+  }, [selectedInstrument, activeTimeframe]);
+
+  useEffect(() => {
+    fetchChartData();
+  }, [fetchChartData]);
 
   const filteredInstruments = useMemo(() => {
     return instruments.filter((item) => {
@@ -191,6 +409,8 @@ export default function MarketsPage() {
   const selectedCrypto = cryptoData[selectedInstrument];
   const cryptoConnected =
     Boolean(cryptoData.BTC && cryptoData.ETH && cryptoData.SOL);
+
+  const isCryptoSelected = Boolean(cryptoIds[selectedInstrument]);
 
   return (
     <div className="min-w-0 space-y-7 pb-10 sm:space-y-9">
@@ -233,7 +453,11 @@ export default function MarketsPage() {
             detail: cryptoConnected
               ? "CoinGecko market feed connected"
               : "Connecting verified crypto feed",
-            status: cryptoConnected ? "Live feed" : loading ? "Loading" : "Unavailable",
+            status: cryptoConnected
+              ? "Live feed"
+              : loading
+                ? "Loading"
+                : "Unavailable",
             connected: cryptoConnected,
           },
         ].map((item, index) => {
@@ -333,7 +557,6 @@ export default function MarketsPage() {
             <h3 className="text-sm font-extrabold text-white">
               Available instruments
             </h3>
-
             <span className="text-xs text-tradex-muted">
               {filteredInstruments.length} results
             </span>
@@ -482,17 +705,19 @@ export default function MarketsPage() {
 
           <span
             className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-bold ${
-              selectedCrypto
+              candles.length > 0
                 ? "border-tradex-success/20 bg-tradex-success/10 text-tradex-success"
                 : "border-tradex-warning/20 bg-tradex-warning/10 text-tradex-warning"
             }`}
           >
             <span
               className={`h-2 w-2 rounded-full ${
-                selectedCrypto ? "bg-tradex-success" : "bg-tradex-warning"
+                candles.length > 0
+                  ? "bg-tradex-success"
+                  : "bg-tradex-warning"
               }`}
             />
-            {selectedCrypto ? "Crypto feed connected" : "Feed pending"}
+            {candles.length > 0 ? "Historical data connected" : "Chart status"}
           </span>
         </div>
 
@@ -528,12 +753,7 @@ export default function MarketsPage() {
               </p>
               <p className="mt-2 text-xl font-extrabold text-white">
                 {typeof selectedCrypto.market_cap === "number"
-                  ? new Intl.NumberFormat("en-US", {
-                      notation: "compact",
-                      maximumFractionDigits: 2,
-                      style: "currency",
-                      currency: "USD",
-                    }).format(selectedCrypto.market_cap)
+                  ? `$${formatCompact(selectedCrypto.market_cap)}`
                   : "—"}
               </p>
             </div>
@@ -584,7 +804,7 @@ export default function MarketsPage() {
           <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-2">
             <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-tradex-muted">
               <Clock3 size={13} />
-              Timeframe
+              Range
             </span>
 
             {timeframes.map((timeframe) => {
@@ -619,7 +839,7 @@ export default function MarketsPage() {
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white">Indicators</p>
                   <p className="text-[10px] text-tradex-muted">
-                    Available after chart feed setup
+                    Not connected yet
                   </p>
                 </div>
                 <span className="ml-auto text-[9px] font-bold text-tradex-warning">
@@ -642,56 +862,77 @@ export default function MarketsPage() {
             </motion.div>
           )}
 
-          <div className="relative flex min-h-[300px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-2xl border border-tradex-border bg-[#040D1D] p-5 text-center sm:min-h-[390px] sm:p-8">
-            <div className="pointer-events-none absolute inset-0 opacity-30">
-              <div
-                className="h-full w-full"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(rgba(18,59,101,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(18,59,101,0.35) 1px, transparent 1px)",
-                  backgroundSize: "42px 42px",
-                }}
+          <div className="relative min-h-[340px] min-w-0 overflow-hidden rounded-2xl border border-tradex-border bg-[#040D1D] p-2 sm:p-3">
+            {chartLoading && (
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#040D1D]/90">
+                <RefreshCw
+                  size={25}
+                  className="animate-spin text-tradex-electric"
+                />
+                <p className="text-xs font-semibold text-tradex-secondary">
+                  Loading verified historical candles...
+                </p>
+              </div>
+            )}
+
+            {!chartLoading && chartError && (
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 text-center">
+                <Clock3 size={30} className="text-tradex-warning" />
+                <h3 className="mt-3 font-extrabold text-white">
+                  Chart data unavailable
+                </h3>
+                <p className="mt-2 max-w-md text-xs leading-6 text-tradex-secondary">
+                  {chartError}
+                </p>
+                <button
+                  type="button"
+                  onClick={fetchChartData}
+                  className={`${buttonClass} mt-4 border-tradex-electric/25 bg-tradex-blue/10 text-tradex-electric`}
+                >
+                  <RefreshCw size={14} />
+                  Retry chart
+                </button>
+              </div>
+            )}
+
+            {!chartLoading && !chartError && candles.length > 0 && (
+              <HistoricalChart
+                candles={candles}
+                chartType={chartType}
               />
-            </div>
+            )}
 
-            <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-tradex-electric/25 bg-tradex-blue/10 text-tradex-electric shadow-blue-glow">
-              {chartType === "Candles" ? (
-                <CandlestickChart size={32} />
-              ) : (
-                <Waves size={32} />
-              )}
-            </div>
+            {!chartLoading && !chartError && candles.length === 0 && (
+              <div className="flex min-h-[320px] items-center justify-center text-xs text-tradex-secondary">
+                Waiting for verified chart data...
+              </div>
+            )}
+          </div>
 
-            <h3 className="relative z-10 mt-5 text-lg font-extrabold text-white sm:text-xl">
-              {selectedCrypto
-                ? "Live quote connected"
-                : `${chartType} chart awaiting data`}
-            </h3>
-
-            <p className="relative z-10 mt-2 max-w-md text-xs leading-6 text-tradex-secondary sm:text-sm">
-              {selectedCrypto
-                ? "Verified current price and 24-hour market change are available above. Historical chart candles are not connected yet."
-                : "Verified historical market data is required before real chart candles and price movements can be displayed."}
-            </p>
-
-            <div className="relative z-10 mt-5 inline-flex items-center gap-2 rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-3 py-2 text-[10px] font-bold text-tradex-warning">
-              <Clock3 size={13} />
-              Historical chart feed pending
-            </div>
-
-            <p className="relative z-10 mt-4 text-[10px] text-tradex-muted">
-              No simulated candles · No invented prices · No fake signals
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-tradex-muted">
+            <span>
+              {candles.length > 0
+                ? `${candles.length} verified candles · ${chartGranularity}`
+                : "No chart candles loaded"}
+            </span>
+            <span>
+              {chartFetchedAt
+                ? `Chart updated: ${formatDate(chartFetchedAt)}`
+                : ""}
+            </span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
               { label: "Chart type", value: chartType },
-              { label: "Timeframe", value: activeTimeframe },
-              { label: "Indicators", value: "Not connected" },
+              { label: "Range", value: activeTimeframe },
               {
-                label: "Market feed",
-                value: cryptoConnected ? "Crypto quotes connected" : "Pending",
+                label: "Candle interval",
+                value: chartGranularity || "—",
+              },
+              {
+                label: "Historical candles",
+                value: candles.length > 0 ? String(candles.length) : "—",
               },
             ].map((item) => (
               <div
@@ -778,9 +1019,10 @@ export default function MarketsPage() {
           </h3>
         </div>
         <p className="mt-3 text-xs leading-6 text-tradex-secondary sm:text-sm">
-          Cryptocurrency quotes are fetched from CoinGecko through a protected
-          Supabase Edge Function. Stock and Forex feeds are not connected yet.
-          No simulated prices or trading signals are displayed.
+          Cryptocurrency quotes and historical candles are fetched from
+          CoinGecko through protected Supabase Edge Functions. Stock and Forex
+          feeds are not connected yet. No simulated prices or trading signals
+          are displayed.
         </p>
       </section>
 
@@ -805,7 +1047,7 @@ export default function MarketsPage() {
       </section>
 
       <p className="text-center text-[10px] leading-5 text-tradex-muted sm:text-xs">
-        SPL TradeX Pro · Crypto quotes powered by CoinGecko.
+        SPL TradeX Pro · Crypto quotes and historical data powered by CoinGecko.
       </p>
     </div>
   );
