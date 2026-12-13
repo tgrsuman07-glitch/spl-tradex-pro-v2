@@ -11,6 +11,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 import DashboardPage from "./pages/DashboardPage.jsx";
 import MarketsPage from "./pages/MarketsPage.jsx";
+import AdvancedChartPage from "./pages/AdvancedChartPage.jsx";
 import PortfolioPage from "./pages/PortfolioPage.jsx";
 import WalletPage from "./pages/WalletPage.jsx";
 import OrdersPage from "./pages/OrdersPage.jsx";
@@ -31,8 +32,15 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* Protected Dashboard Pages */}
+        {/* Protected Application */}
         <Route element={<ProtectedRoute />}>
+          {/* Full-screen chart terminal - outside dashboard layout */}
+          <Route
+            path="/advanced-chart/:symbol"
+            element={<AdvancedChartPage />}
+          />
+
+          {/* Normal dashboard layout */}
           <Route path="/" element={<DashboardLayout />}>
             <Route index element={<DashboardPage />} />
             <Route path="markets" element={<MarketsPage />} />
