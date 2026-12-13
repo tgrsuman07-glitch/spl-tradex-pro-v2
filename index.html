@@ -4,15 +4,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
+
+    <meta name="theme-color" content="#080D18" />
     <meta
       name="description"
       content="SPL TradeX Pro - Professional Trading Platform"
     />
+
     <title>SPL TradeX Pro | Professional Trading</title>
+
+    <script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem("spl_tradex_pro_theme");
+
+          const theme =
+            savedTheme === "light" ? "light" : "dark";
+
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+
+          const themeColor =
+            theme === "light" ? "#F4F6FA" : "#080D18";
+
+          const meta = document.querySelector(
+            'meta[name="theme-color"]'
+          );
+
+          if (meta) {
+            meta.setAttribute("content", themeColor);
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
   </head>
+
   <body>
     <div id="root"></div>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
