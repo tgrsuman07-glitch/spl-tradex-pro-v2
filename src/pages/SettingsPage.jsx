@@ -16,9 +16,15 @@ import {
   ShieldAlert,
   Fingerprint,
   Info,
+  Moon,
+  Sun,
+  Monitor,
+  Check,
 } from "lucide-react";
+
 import { AnimatePresence, motion } from "framer-motion";
 import SectionHeading from "../components/SectionHeading.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 
 const settingsGroups = [
   {
@@ -38,11 +44,6 @@ const settingsGroups = [
     description: "Customize your trading experience.",
     icon: SlidersHorizontal,
     items: [
-      {
-        icon: Palette,
-        name: "Appearance",
-        detail: "Display and interface preferences",
-      },
       {
         icon: Bell,
         name: "Notifications",
@@ -69,27 +70,59 @@ const settingsGroups = [
   },
 ];
 
+const themes = [
+  {
+    id: "dark",
+    name: "Obsidian Ocean",
+    description: "Premium midnight dark experience",
+    icon: Moon,
+    background: "#080D18",
+    card: "#17253A",
+    accent: "#21C8F6",
+    text: "#F3F7FF",
+  },
+  {
+    id: "light",
+    name: "Pearl Platinum",
+    description: "Elegant white and platinum experience",
+    icon: Sun,
+    background: "#F4F6FA",
+    card: "#FFFFFF",
+    accent: "#2878F0",
+    text: "#17263E",
+  },
+  {
+    id: "system",
+    name: "System Default",
+    description: "Follow your device appearance setting",
+    icon: Monitor,
+    background: "linear-gradient(135deg, #080D18 50%, #F4F6FA 50%)",
+    card: "#AAB7C9",
+    accent: "#2878F0",
+    text: "#FFFFFF",
+  },
+];
+
 const panelClass =
   "min-w-0 overflow-hidden rounded-2xl border border-tradex-border/80 bg-tradex-card shadow-premium sm:rounded-3xl";
 
-function SettingsItem({ item, onClick }) {
+function SettingsItem({ item }) {
   const Icon = item.icon;
 
   return (
     <button
       type="button"
-      onClick={onClick}
       disabled
       aria-disabled="true"
       title="Available after secure settings integration"
       className="group flex min-h-[76px] w-full min-w-0 items-center gap-3 border-t border-tradex-border/60 py-4 text-left opacity-75 first:border-t-0 sm:gap-4"
     >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-tradex-border bg-tradex-elevated text-tradex-electric transition">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-tradex-border bg-tradex-elevated text-tradex-electric">
         <Icon size={20} />
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="break-words text-sm font-bold text-white">
+        <h3 className="break-words text-sm font-bold text-tradex-text">
           {item.name}
         </h3>
 
@@ -102,16 +135,86 @@ function SettingsItem({ item, onClick }) {
         </p>
       </div>
 
-      <ChevronRight
-        size={19}
-        className="shrink-0 text-tradex-muted"
-      />
+      <ChevronRight size={19} className="shrink-0 text-tradex-muted" />
+    </button>
+  );
+}
+
+function ThemePreview({ theme, selected, onClick }) {
+  const Icon = theme.icon;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`group w-full rounded-2xl border p-3 text-left transition-all duration-200 ${
+        selected
+          ? "border-tradex-electric ring-2 ring-tradex-electric/20"
+          : "border-tradex-border hover:border-tradex-electric/50"
+      }`}
+    >
+      <div
+        className="relative flex h-28 items-center justify-center overflow-hidden rounded-xl border border-black/10"
+        style={{ background: theme.background }}
+      >
+        <div
+          className="w-[78%] rounded-xl border border-black/10 p-3 shadow-lg"
+          style={{ background: theme.card }}
+        >
+          <div className="flex items-center gap-2">
+            <div
+              className="h-5 w-5 rounded-md"
+              style={{ background: theme.accent }}
+            />
+            <div
+              className="h-2 w-16 rounded-full opacity-70"
+              style={{ background: theme.text }}
+            />
+          </div>
+
+          <div
+            className="mt-3 h-2 w-full rounded-full opacity-20"
+            style={{ background: theme.text }}
+          />
+
+          <div
+            className="mt-2 h-2 w-2/3 rounded-full opacity-20"
+            style={{ background: theme.text }}
+          />
+        </div>
+
+        {selected && (
+          <div className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-tradex-green text-[#031A13]">
+            <Check size={16} />
+          </div>
+        )}
+      </div>
+
+      <div className="mt-3 flex items-center gap-2">
+        <Icon size={17} className="shrink-0 text-tradex-electric" />
+        <span className="text-sm font-extrabold text-tradex-text">
+          {theme.name}
+        </span>
+      </div>
+
+      <p className="mt-1 text-[11px] leading-5 text-tradex-secondary">
+        {theme.description}
+      </p>
+
+      {selected && (
+        <p className="mt-2 text-[9px] font-bold uppercase tracking-wider text-tradex-green">
+          Currently Selected
+        </p>
+      )}
     </button>
   );
 }
 
 export default function SettingsPage() {
   const [showDeleteInfo, setShowDeleteInfo] = useState(false);
+
+  const { preference, resolvedTheme, setTheme } = useTheme();
 
   return (
     <div className="min-w-0 space-y-7 pb-8 sm:space-y-9">
@@ -148,10 +251,69 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <Sparkles
-            size={20}
-            className="shrink-0 text-tradex-gold"
-          />
+          <Sparkles size={20} className="shrink-0 text-tradex-gold" />
+        </div>
+      </motion.section>
+
+      {/* Appearance and Theme Selection */}
+      <motion.section
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className={`${panelClass} p-4 sm:p-6`}
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
+            <Palette size={22} />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tradex-electric">
+              Personalization
+            </p>
+
+            <h2 className="mt-1 text-lg font-extrabold text-tradex-text sm:text-xl">
+              Appearance
+            </h2>
+
+            <p className="mt-1 text-xs leading-5 text-tradex-secondary sm:text-sm">
+              Choose your preferred SPL TradeX Pro interface.
+              Your selection is saved automatically.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {themes.map((theme) => (
+            <ThemePreview
+              key={theme.id}
+              theme={theme}
+              selected={preference === theme.id}
+              onClick={() => setTheme(theme.id)}
+            />
+          ))}
+        </div>
+
+        <div className="mt-4 flex items-center gap-3 rounded-xl border border-tradex-border bg-tradex-bg-secondary p-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tradex-blue/10 text-tradex-electric">
+            <Check size={18} />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-tradex-text">
+              Theme Active
+            </p>
+            <p className="mt-1 text-[11px] text-tradex-secondary">
+              {preference === "system"
+                ? `System Default · Currently ${resolvedTheme === "dark" ? "Dark" : "White"}`
+                : preference === "dark"
+                  ? "Obsidian Ocean · Dark Mode"
+                  : "Pearl Platinum · White Mode"}
+            </p>
+          </div>
+
+          <span className="rounded-full bg-tradex-green/10 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-tradex-green">
+            Active
+          </span>
         </div>
       </motion.section>
 
@@ -165,10 +327,7 @@ export default function SettingsPage() {
               key={group.title}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{
-                delay: index * 0.06,
-                duration: 0.3,
-              }}
+              transition={{ delay: index * 0.06, duration: 0.3 }}
               className={`${panelClass} p-4 sm:p-6`}
             >
               <div className="mb-4 flex items-start gap-3 sm:mb-5">
@@ -181,7 +340,7 @@ export default function SettingsPage() {
                     Settings Category
                   </p>
 
-                  <h2 className="mt-1 text-lg font-extrabold text-white sm:text-xl">
+                  <h2 className="mt-1 text-lg font-extrabold text-tradex-text sm:text-xl">
                     {group.title}
                   </h2>
 
@@ -193,10 +352,7 @@ export default function SettingsPage() {
 
               <div className="divide-y divide-tradex-border/60">
                 {group.items.map((item) => (
-                  <SettingsItem
-                    key={item.name}
-                    item={item}
-                  />
+                  <SettingsItem key={item.name} item={item} />
                 ))}
               </div>
             </motion.section>
@@ -220,7 +376,7 @@ export default function SettingsPage() {
               Account Protection
             </p>
 
-            <h2 className="mt-1 text-base font-extrabold text-white">
+            <h2 className="mt-1 text-base font-extrabold text-tradex-text">
               Security First
             </h2>
 
@@ -276,7 +432,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <h3 className="font-extrabold text-white">
+            <h3 className="font-extrabold text-tradex-text">
               Settings Integration
             </h3>
 
@@ -287,10 +443,9 @@ export default function SettingsPage() {
         </div>
 
         <p className="mt-3 text-xs leading-6 text-tradex-secondary sm:text-sm">
-          Account preferences will become interactive after secure
-          authentication and user preference services are connected.
-          Protected settings will not be changed through frontend-only
-          controls.
+          Theme preferences are available locally. Other protected
+          account preferences will become interactive after their
+          secure services are connected.
         </p>
       </section>
 
