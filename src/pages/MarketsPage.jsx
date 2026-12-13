@@ -18,12 +18,15 @@ import {
   Clock3,
   Globe2,
   LineChart,
+  Maximize2,
+  Minimize2,
   PencilRuler,
   RefreshCw,
   Search,
   ShieldCheck,
   Star,
   Wallet,
+  X,
 } from "lucide-react";
 import {
   createChart,
@@ -59,7 +62,6 @@ const cryptoIds = {
   SOL: "solana",
 };
 
-// These ranges are supported by our current CoinGecko chart function.
 const timeframeDays = {
   "1D": 1,
   "1W": 7,
@@ -112,8 +114,8 @@ function formatCompact(value) {
   }).format(value);
 }
 
-// Real chart renderer. It never generates sample candles.
-function HistoricalChart({ candles, chartType }) {
+// Real chart renderer. No sample candles are generated.
+function HistoricalChart({ candles, chartType, height = 340 }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -125,7 +127,7 @@ function HistoricalChart({ candles, chartType }) {
 
     const chart = createChart(container, {
       width: container.clientWidth,
-      height: 340,
+      height,
       layout: {
         background: { color: "#040D1D" },
         textColor: "#94A3B8",
@@ -196,7 +198,7 @@ function HistoricalChart({ candles, chartType }) {
       const width = Math.floor(entries[0].contentRect.width);
 
       if (width > 0) {
-        chart.applyOptions({ width });
+        chart.applyOptions({ width, height });
       }
     });
 
@@ -206,13 +208,14 @@ function HistoricalChart({ candles, chartType }) {
       resizeObserver.disconnect();
       chart.remove();
     };
-  }, [candles, chartType]);
+  }, [candles, chartType, height]);
 
   return (
     <div
       ref={containerRef}
-      className="relative z-10 min-h-[340px] w-full"
-      aria-label={`${chartType} historical cryptocurrency price chart`}
+      className="relative z-10 w-full"
+      style={{ height }}
+      aria-label={`${chartType} historical market chart`}
     />
   );
 }
@@ -225,6 +228,7 @@ export default function MarketsPage() {
   const [activeTimeframe, setActiveTimeframe] = useState("1D");
   const [chartType, setChartType] = useState("Candles");
   const [showTools, setShowTools] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [cryptoData, setCryptoData] = useState({});
   const [loading, setLoading] = useState(true);
@@ -376,6 +380,25 @@ export default function MarketsPage() {
     fetchChartData();
   }, [fetchChartData]);
 
+  // Close full-screen terminal with the Escape key.
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsFullscreen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [isFullscreen]);
+
   const filteredInstruments = useMemo(() => {
     return instruments.filter((item) => {
       const matchesCategory =
@@ -411,6 +434,68 @@ export default function MarketsPage() {
     Boolean(cryptoData.BTC && cryptoData.ETH && cryptoData.SOL);
 
   const isCryptoSelected = Boolean(cryptoIds[selectedInstrument]);
+
+  const chartStatus = chartLoading
+    ? "Loading chart data..."
+    : chartError
+      ? "Chart data unavailable"
+      : candles.length > 0
+        ? "Historical data connected"
+        : "Waiting for chart data";
+
+  const chartStatusClass = candles.length > 0
+    ? "border-tradex-success/20 bg-tradex-success/10 text-tradex-success"
+    : "border-tradex-warning/20 bg-tradex-warning/10 text-tradex-warning";
+
+  const chartContent = (
+    <div className="relative min-w-0 overflow-hidden rounded-2xl border border-tradex-border bg-[#040D1D] p-2 sm:p-3">
+      {chartLoading && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#040D1D]/90">
+          <RefreshCw
+            size={25}
+            className="animate-spin text-tradex-electric"
+          />
+          <p className="text-xs font-semibold text-tradex-secondary">
+            Loading verified historical candles...
+          </p>
+        </div>
+      )}
+
+      {!chartLoading && chartError && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 text-center">
+          <Clock3 size={30} className="text-tradex-warning" />
+          <h3 className="mt-3 font-extrabold text-white">
+            Chart data unavailable
+          </h3>
+          <p className="mt-2 max-w-md text-xs leading-6 text-tradex-secondary">
+            {chartError}
+          </p>
+          <button
+            type="button"
+            onClick={fetchChartData}
+            className={`${buttonClass} mt-4 border-tradex-electric/25 bg-tradex-blue/10 text-tradex-electric`}
+          >
+            <RefreshCw size={14} />
+            Retry chart
+          </button>
+        </div>
+      )}
+
+      {!chartLoading && !chartError && candles.length > 0 && (
+        <HistoricalChart
+          candles={candles}
+          chartType={chartType}
+          height={isFullscreen ? 520 : 340}
+        />
+      )}
+
+      {!chartLoading && !chartError && candles.length === 0 && (
+        <div className="flex min-h-[320px] items-center justify-center text-xs text-tradex-secondary">
+          Waiting for verified chart data...
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="min-w-0 space-y-7 pb-10 sm:space-y-9">
@@ -704,19 +789,9 @@ export default function MarketsPage() {
           </div>
 
           <span
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-bold ${
-              candles.length > 0
-                ? "border-tradex-success/20 bg-tradex-success/10 text-tradex-success"
-                : "border-tradex-warning/20 bg-tradex-warning/10 text-tradex-warning"
-            }`}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[10px] font-bold ${chartStatusClass}`}
           >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                candles.length > 0
-                  ? "bg-tradex-success"
-                  : "bg-tradex-warning"
-              }`}
-            />
+            <span className="h-2 w-2 rounded-full bg-current" />
             {candles.length > 0 ? "Historical data connected" : "Chart status"}
           </span>
         </div>
@@ -786,19 +861,30 @@ export default function MarketsPage() {
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowTools((value) => !value)}
-              aria-expanded={showTools}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-tradex-border bg-tradex-elevated px-3 py-2 text-xs font-bold text-tradex-secondary hover:border-tradex-electric/40 hover:text-white"
-            >
-              <PencilRuler size={15} />
-              Chart tools
-              <ChevronDown
-                size={14}
-                className={`transition-transform ${showTools ? "rotate-180" : ""}`}
-              />
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setIsFullscreen(true)}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-tradex-electric/30 bg-tradex-blue/10 px-3 py-2 text-xs font-bold text-tradex-electric transition hover:bg-tradex-blue/20"
+              >
+                <Maximize2 size={15} />
+                Full Screen
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowTools((value) => !value)}
+                aria-expanded={showTools}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-tradex-border bg-tradex-elevated px-3 py-2 text-xs font-bold text-tradex-secondary hover:border-tradex-electric/40 hover:text-white"
+              >
+                <PencilRuler size={15} />
+                Chart tools
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform ${showTools ? "rotate-180" : ""}`}
+                />
+              </button>
+            </div>
           </div>
 
           <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-2">
@@ -839,11 +925,11 @@ export default function MarketsPage() {
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white">Indicators</p>
                   <p className="text-[10px] text-tradex-muted">
-                    Not connected yet
+                    Coming in the next chart update
                   </p>
                 </div>
                 <span className="ml-auto text-[9px] font-bold text-tradex-warning">
-                  Pending
+                  Next
                 </span>
               </div>
 
@@ -856,58 +942,13 @@ export default function MarketsPage() {
                   </p>
                 </div>
                 <span className="ml-auto text-[9px] font-bold text-tradex-warning">
-                  Pending
+                  Next
                 </span>
               </div>
             </motion.div>
           )}
 
-          <div className="relative min-h-[340px] min-w-0 overflow-hidden rounded-2xl border border-tradex-border bg-[#040D1D] p-2 sm:p-3">
-            {chartLoading && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#040D1D]/90">
-                <RefreshCw
-                  size={25}
-                  className="animate-spin text-tradex-electric"
-                />
-                <p className="text-xs font-semibold text-tradex-secondary">
-                  Loading verified historical candles...
-                </p>
-              </div>
-            )}
-
-            {!chartLoading && chartError && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 text-center">
-                <Clock3 size={30} className="text-tradex-warning" />
-                <h3 className="mt-3 font-extrabold text-white">
-                  Chart data unavailable
-                </h3>
-                <p className="mt-2 max-w-md text-xs leading-6 text-tradex-secondary">
-                  {chartError}
-                </p>
-                <button
-                  type="button"
-                  onClick={fetchChartData}
-                  className={`${buttonClass} mt-4 border-tradex-electric/25 bg-tradex-blue/10 text-tradex-electric`}
-                >
-                  <RefreshCw size={14} />
-                  Retry chart
-                </button>
-              </div>
-            )}
-
-            {!chartLoading && !chartError && candles.length > 0 && (
-              <HistoricalChart
-                candles={candles}
-                chartType={chartType}
-              />
-            )}
-
-            {!chartLoading && !chartError && candles.length === 0 && (
-              <div className="flex min-h-[320px] items-center justify-center text-xs text-tradex-secondary">
-                Waiting for verified chart data...
-              </div>
-            )}
-          </div>
+          {chartContent}
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-tradex-muted">
             <span>
@@ -1049,6 +1090,176 @@ export default function MarketsPage() {
       <p className="text-center text-[10px] leading-5 text-tradex-muted sm:text-xs">
         SPL TradeX Pro · Crypto quotes and historical data powered by CoinGecko.
       </p>
+
+      {isFullscreen && (
+        <div className="fixed inset-0 z-[100] flex h-[100dvh] flex-col overflow-hidden bg-[#030914] text-white">
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-tradex-border bg-[#071326] px-3 py-3 sm:px-5">
+            <div className="min-w-0">
+              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-tradex-electric">
+                SPL TRADEX PRO · ADVANCED TERMINAL
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-extrabold">
+                  {selected?.symbol || selectedInstrument}
+                </h2>
+                <span className="text-xs text-tradex-secondary">
+                  {selected?.name}
+                </span>
+              </div>
+              {selectedCrypto && (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-bold text-white">
+                    {formatPrice(selectedCrypto.current_price)}
+                  </span>
+                  <span
+                    className={`text-xs font-bold ${
+                      selectedCrypto.price_change_percentage_24h >= 0
+                        ? "text-tradex-success"
+                        : "text-tradex-danger"
+                    }`}
+                  >
+                    {formatPercent(selectedCrypto.price_change_percentage_24h)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(false)}
+              aria-label="Close full-screen chart"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-tradex-border bg-tradex-elevated text-white transition hover:border-tradex-electric/50"
+            >
+              <X size={21} />
+            </button>
+          </header>
+
+          <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-tradex-border bg-[#071326] px-3 py-3">
+            {["Candles", "Line"].map((type) => {
+              const active = chartType === type;
+              const Icon = type === "Candles" ? CandlestickChart : LineChart;
+
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setChartType(type)}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-bold ${
+                    active
+                      ? "border-tradex-electric/40 bg-tradex-blue/15 text-tradex-electric"
+                      : "border-tradex-border bg-tradex-elevated text-tradex-secondary"
+                  }`}
+                >
+                  <Icon size={15} />
+                  {type}
+                </button>
+              );
+            })}
+
+            <span className="ml-auto shrink-0 text-[10px] font-semibold text-tradex-muted">
+              {chartGranularity || "Provider interval"}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-tradex-border bg-[#071326] px-3 py-3">
+            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-tradex-muted">
+              Range
+            </span>
+
+            {timeframes.map((timeframe) => (
+              <button
+                key={timeframe}
+                type="button"
+                onClick={() => setActiveTimeframe(timeframe)}
+                aria-pressed={activeTimeframe === timeframe}
+                className={`min-h-9 shrink-0 rounded-lg border px-3 text-[11px] font-bold ${
+                  activeTimeframe === timeframe
+                    ? "border-tradex-green/40 bg-tradex-green text-[#03110A]"
+                    : "border-tradex-border bg-tradex-elevated text-tradex-secondary"
+                }`}
+              >
+                {timeframe}
+              </button>
+            ))}
+          </div>
+
+          <main className="min-h-0 flex-1 overflow-y-auto p-2 sm:p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className={`rounded-full border px-3 py-1.5 text-[10px] font-bold ${chartStatusClass}`}>
+                {chartStatus}
+              </span>
+
+              <button
+                type="button"
+                onClick={fetchChartData}
+                disabled={chartLoading}
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-tradex-electric/25 bg-tradex-blue/10 px-3 text-[11px] font-bold text-tradex-electric disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={13}
+                  className={chartLoading ? "animate-spin" : ""}
+                />
+                Refresh chart
+              </button>
+            </div>
+
+            {chartContent}
+
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                { label: "Instrument", value: selected?.symbol || "—" },
+                { label: "Chart type", value: chartType },
+                { label: "Time range", value: activeTimeframe },
+                { label: "Candles", value: String(candles.length) },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-tradex-border bg-tradex-card p-3"
+                >
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-tradex-muted">
+                    {item.label}
+                  </p>
+                  <p className="mt-1 text-xs font-bold text-white">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 rounded-xl border border-tradex-border bg-tradex-card p-3">
+              <div className="flex items-center gap-2">
+                <Activity size={16} className="text-tradex-electric" />
+                <p className="text-xs font-bold text-white">
+                  Advanced indicators and drawing tools
+                </p>
+              </div>
+              <p className="mt-2 text-[10px] leading-5 text-tradex-secondary">
+                SMA, EMA, RSI, MACD, Bollinger Bands and drawing tools are
+                planned for the next development step. They are not active yet.
+              </p>
+            </div>
+
+            <p className="mt-3 text-center text-[10px] text-tradex-muted">
+              Data provided by CoinGecko where connected. Market data may be delayed.
+            </p>
+          </main>
+
+          <footer className="flex shrink-0 items-center justify-between border-t border-tradex-border bg-[#071326] px-3 py-2.5">
+            <span className="text-[10px] text-tradex-muted">
+              SPL TradeX Pro
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(false)}
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-tradex-electric/30 bg-tradex-blue/10 px-3 text-xs font-bold text-tradex-electric"
+            >
+              <Minimize2 size={14} />
+              Exit Full Screen
+            </button>
+          </footer>
+        </div>
+      )}
     </div>
   );
 }
