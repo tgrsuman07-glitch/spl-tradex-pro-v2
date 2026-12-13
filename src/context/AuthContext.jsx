@@ -12,6 +12,7 @@ import { supabase } from "../lib/supabase.js";
 const AuthContext = createContext(null);
 
 const REDIRECT_URL = window.location.origin;
+const EMAIL_REDIRECT_URL = `${window.location.origin}/register`;
 
 const PROFILE_FIELDS =
   "public_user_id, full_name, email, account_status, registration_completed";
@@ -191,7 +192,7 @@ export function AuthProvider({ children }) {
       email: normalizedEmail,
       options: {
         shouldCreateUser: true,
-        emailRedirectTo: REDIRECT_URL,
+        emailRedirectTo: EMAIL_REDIRECT_URL,
       },
     });
 
