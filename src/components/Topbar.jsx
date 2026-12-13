@@ -1,6 +1,6 @@
 
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Bell,
   Menu,
@@ -8,11 +8,38 @@ import {
   ChevronDown,
   CircleUserRound,
   TrendingUp,
+  LogOut,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Topbar({ onMenuClick }) {
+  const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+
+    setSigningOut(true);
+
+    try {
+      await signOut();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      setSigningOut(false);
+    }
+  };
+
+  const accountEmail = user?.email || "Email unavailable";
+  const accountName =
+    profile?.full_name ||
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    "My Account";
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-3 border-b border-tradex-border/60 bg-tradex-background/90 px-3 backdrop-blur-2xl sm:h-[76px] sm:px-5 md:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-tradex-border/60 bg-tradex-background/90 px-3 backdrop-blur-2xl sm:h-[76px] sm:gap-3 sm:px-5 md:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -47,7 +74,7 @@ export default function Topbar({ onMenuClick }) {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
         <div className="hidden items-center gap-2 rounded-full border border-tradex-green/20 bg-tradex-green/5 px-3 py-2 text-xs font-bold text-tradex-green sm:flex">
           <span className="h-2 w-2 rounded-full bg-tradex-green shadow-green-glow" />
           Platform
@@ -56,29 +83,46 @@ export default function Topbar({ onMenuClick }) {
         <Link
           to="/notifications"
           aria-label="Open notifications"
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-secondary transition hover:border-tradex-electric/50 hover:text-tradex-electric"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-secondary transition hover:border-tradex-electric/50 hover:text-tradex-electric"
         >
           <Bell size={19} />
         </Link>
 
         <Link
           to="/profile"
-          aria-label="Open profile"
-          className="flex h-10 items-center gap-2 rounded-xl border border-tradex-border bg-tradex-card p-1.5 pr-2.5 transition hover:border-tradex-electric/50"
+          aria-label={`Account: ${accountEmail}`}
+          title={accountEmail}
+          className="flex min-w-0 h-10 items-center gap-2 rounded-xl border border-tradex-border bg-tradex-card p-1.5 pr-2.5 transition hover:border-tradex-electric/50"
         >
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-tradex-blue/20 text-tradex-electric">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tradex-blue/20 text-tradex-electric">
             <CircleUserRound size={18} />
           </div>
 
-          <span className="hidden text-xs font-bold text-tradex-secondary sm:block">
-            Account
-          </span>
+          <div className="min-w-0">
+            <span className="block max-w-[105px] truncate text-[10px] font-bold text-white sm:max-w-[180px] sm:text-xs">
+              {accountEmail}
+            </span>
+            <span className="hidden max-w-[180px] truncate text-[10px] text-tradex-muted sm:block">
+              {accountName}
+            </span>
+          </div>
 
           <ChevronDown
             size={14}
-            className="hidden text-tradex-muted sm:block"
+            className="hidden shrink-0 text-tradex-muted sm:block"
           />
         </Link>
+
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          aria-label="Sign out"
+          title="Sign out"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/5 text-red-400 transition hover:border-red-500/50 hover:bg-red-500/10 disabled:opacity-50"
+        >
+          <LogOut size={18} />
+        </button>
       </div>
     </header>
   );
