@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import {
@@ -18,7 +19,6 @@ import {
   RefreshCw,
   ShieldCheck,
   Trash2,
-  TrendingUp,
   X,
 } from "lucide-react";
 
@@ -31,10 +31,13 @@ const ASSETS = [
   { symbol: "SOL", name: "Solana" },
 ];
 
-const STORAGE_PREFIX = "spl_tradex_price_alerts_v1";
+const ALERT_FIELDS =
+  "id, symbol, condition, target_price, status, triggered_at, triggered_price, created_at";
 
 function formatPrice(value) {
-  if (!Number.isFinite(Number(value))) return "--";
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+    return "--";
+  }
 
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -45,41 +48,33 @@ function formatPrice(value) {
 
 function formatDate(value) {
   if (!value) return "--";
-
   return new Date(value).toLocaleString();
 }
 
-function createId() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
-function readSavedAlerts(storageKey) {
-  try {
-    const saved = localStorage.getItem(storageKey);
-    const parsed = saved ? JSON.parse(saved) : [];
-
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+function mapAlert(row) {
+  return {
+    id: row.id,
+    symbol: row.symbol,
+    condition: row.condition,
+    targetPrice: Number(row.target_price),
+    status: row.status,
+    createdAt: row.created_at,
+    triggeredAt: row.triggered_at,
+    triggeredPrice:
+      row.triggered_price === null
+        ? null
+        : Number(row.triggered_price),
+  };
 }
 
 export default function PriceAlertsPage() {
   const { user } = useAuth();
 
-  const storageKey = `${STORAGE_PREFIX}_${user?.id || "guest"}`;
-
-  const [alerts, setAlerts] = useState(() =>
-    readSavedAlerts(storageKey)
-  );
-
+  const [alerts, setAlerts] = useState([]);
   const [prices, setPrices] = useState({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [lastUpdated, setLastUpdated] = useState(null);
@@ -88,24 +83,42 @@ export default function PriceAlertsPage() {
   const [condition, setCondition] = useState("above");
   const [targetPrice, setTargetPrice] = useState("");
 
-  useEffect(() => {
-    setAlerts(readSavedAlerts(storageKey));
-  }, [storageKey]);
+  const triggeringIds = useRef(new Set());
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(alerts));
-    } catch (storageError) {
-      console.error("Price alert storage error:", storageError);
-      setError("Browser storage is unavailable. Alerts may not persist.");
+  const loadAlerts = useCallback(async () => {
+    if (!user?.id) {
+      setAlerts([]);
+      setLoading(false);
+      return;
     }
-  }, [alerts, storageKey]);
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data, error: requestError } = await supabase
+        .from("price_alerts")
+        .select(ALERT_FIELDS)
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (requestError) throw requestError;
+
+      setAlerts((data || []).map(mapAlert));
+    } catch (requestError) {
+      console.error("Price alerts loading error:", requestError);
+      setError(
+        requestError.message ||
+          "Unable to load your price alerts from the database."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
 
   const fetchPrices = useCallback(async (manual = false) => {
     if (manual) {
       setRefreshing(true);
-    } else {
-      setLoading(true);
     }
 
     setError("");
@@ -125,7 +138,9 @@ export default function PriceAlertsPage() {
       const nextPrices = {};
 
       for (const coin of data.data) {
-        const coinSymbol = String(coin.symbol || "").toUpperCase();
+        const coinSymbol = String(
+          coin.symbol || ""
+        ).toUpperCase();
 
         if (
           ASSETS.some((asset) => asset.symbol === coinSymbol) &&
@@ -135,56 +150,121 @@ export default function PriceAlertsPage() {
         }
       }
 
-      if (!nextPrices.BTC || !nextPrices.ETH || !nextPrices.SOL) {
-        throw new Error("BTC, ETH or SOL price is missing.");
+      if (
+        typeof nextPrices.BTC !== "number" ||
+        typeof nextPrices.ETH !== "number" ||
+        typeof nextPrices.SOL !== "number"
+      ) {
+        throw new Error("Some cryptocurrency prices are missing.");
       }
 
       setPrices(nextPrices);
-      setLastUpdated(data.fetched_at || new Date().toISOString());
-
-      setAlerts((previous) =>
-        previous.map((alert) => {
-          if (alert.status !== "active") return alert;
-
-          const livePrice = nextPrices[alert.symbol];
-          if (typeof livePrice !== "number") return alert;
-
-          const reached =
-            alert.condition === "above"
-              ? livePrice >= alert.targetPrice
-              : livePrice <= alert.targetPrice;
-
-          if (!reached) return alert;
-
-          return {
-            ...alert,
-            status: "triggered",
-            triggeredAt: new Date().toISOString(),
-            triggeredPrice: livePrice,
-          };
-        })
+      setLastUpdated(
+        data.fetched_at || new Date().toISOString()
       );
     } catch (requestError) {
-      console.error("Price alert market data error:", requestError);
+      console.error("Price market data error:", requestError);
+
       setError(
-        "Live price data unavailable. Please try refreshing."
+        "Live market data unavailable. Please refresh and try again."
       );
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
+    loadAlerts();
+  }, [loadAlerts]);
+
+  useEffect(() => {
+    if (!user?.id) return undefined;
+
     fetchPrices();
 
-    // CoinGecko Demo data freshness is approximately 60 seconds.
     const intervalId = window.setInterval(() => {
       fetchPrices();
     }, 60000);
 
     return () => window.clearInterval(intervalId);
-  }, [fetchPrices]);
+  }, [user?.id, fetchPrices]);
+
+  // Check active alerts against the latest market prices.
+  // Triggered status is saved in Supabase.
+  useEffect(() => {
+    if (!user?.id || Object.keys(prices).length === 0) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const checkAlerts = async () => {
+      const matchingAlerts = alerts.filter((alert) => {
+        if (alert.status !== "active") return false;
+        if (triggeringIds.current.has(alert.id)) return false;
+
+        const livePrice = prices[alert.symbol];
+
+        if (typeof livePrice !== "number") return false;
+
+        return alert.condition === "above"
+          ? livePrice >= alert.targetPrice
+          : livePrice <= alert.targetPrice;
+      });
+
+      for (const alert of matchingAlerts) {
+        if (cancelled) return;
+
+        triggeringIds.current.add(alert.id);
+
+        const livePrice = prices[alert.symbol];
+        const triggeredAt = new Date().toISOString();
+
+        try {
+          const { data, error: updateError } = await supabase
+            .from("price_alerts")
+            .update({
+              status: "triggered",
+              triggered_at: triggeredAt,
+              triggered_price: livePrice,
+            })
+            .eq("id", alert.id)
+            .eq("user_id", user.id)
+            .eq("status", "active")
+            .select(ALERT_FIELDS)
+            .maybeSingle();
+
+          if (updateError) throw updateError;
+
+          if (data && !cancelled) {
+            setAlerts((previous) =>
+              previous.map((item) =>
+                item.id === alert.id ? mapAlert(data) : item
+              )
+            );
+
+            setSuccess(
+              `${alert.symbol} price alert triggered at ${formatPrice(livePrice)}.`
+            );
+          }
+        } catch (updateError) {
+          console.error(
+            "Price alert trigger update failed:",
+            updateError
+          );
+
+          triggeringIds.current.delete(alert.id);
+          setError("Could not save a triggered alert to Supabase.");
+        }
+      }
+    };
+
+    checkAlerts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [alerts, prices, user?.id]);
 
   const activeAlerts = useMemo(
     () => alerts.filter((alert) => alert.status === "active"),
@@ -198,11 +278,16 @@ export default function PriceAlertsPage() {
 
   const selectedPrice = prices[symbol];
 
-  const addAlert = (event) => {
+  const addAlert = async (event) => {
     event.preventDefault();
 
     setError("");
     setSuccess("");
+
+    if (!user?.id) {
+      setError("Please sign in before creating a price alert.");
+      return;
+    }
 
     const target = Number(targetPrice);
 
@@ -216,52 +301,113 @@ export default function PriceAlertsPage() {
       return;
     }
 
-    if (
-      condition === "above" &&
-      target <= selectedPrice
-    ) {
-      setError("For Price Above, target must be higher than current price.");
+    if (condition === "above" && target <= selectedPrice) {
+      setError(
+        "For Price Above, target must be higher than current price."
+      );
       return;
     }
 
-    if (
-      condition === "below" &&
-      target >= selectedPrice
-    ) {
-      setError("For Price Below, target must be lower than current price.");
+    if (condition === "below" && target >= selectedPrice) {
+      setError(
+        "For Price Below, target must be lower than current price."
+      );
       return;
     }
 
-    const newAlert = {
-      id: createId(),
-      symbol,
-      condition,
-      targetPrice: target,
-      status: "active",
-      createdAt: new Date().toISOString(),
-      triggeredAt: null,
-      triggeredPrice: null,
-    };
+    setCreating(true);
 
-    setAlerts((previous) => [newAlert, ...previous]);
-    setTargetPrice("");
-    setSuccess(`${symbol} price alert created successfully.`);
+    try {
+      const { data, error: insertError } = await supabase
+        .from("price_alerts")
+        .insert({
+          user_id: user.id,
+          symbol,
+          condition,
+          target_price: target,
+          status: "active",
+        })
+        .select(ALERT_FIELDS)
+        .single();
+
+      if (insertError) throw insertError;
+
+      setAlerts((previous) => [
+        mapAlert(data),
+        ...previous,
+      ]);
+
+      setTargetPrice("");
+      setSuccess(`${symbol} price alert saved to Supabase.`);
+    } catch (insertError) {
+      console.error("Price alert creation error:", insertError);
+
+      setError(
+        insertError.message ||
+          "Could not save your alert. Please try again."
+      );
+    } finally {
+      setCreating(false);
+    }
   };
 
-  const deleteAlert = (id) => {
-    setAlerts((previous) =>
-      previous.filter((alert) => alert.id !== id)
-    );
+  const deleteAlert = async (id) => {
+    if (!user?.id) return;
 
-    setSuccess("Price alert removed.");
+    setError("");
+    setSuccess("");
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("price_alerts")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", user.id);
+
+      if (deleteError) throw deleteError;
+
+      triggeringIds.current.delete(id);
+
+      setAlerts((previous) =>
+        previous.filter((alert) => alert.id !== id)
+      );
+
+      setSuccess("Price alert deleted from Supabase.");
+    } catch (deleteError) {
+      console.error("Price alert deletion error:", deleteError);
+      setError(
+        deleteError.message || "Could not delete this price alert."
+      );
+    }
   };
 
-  const clearTriggered = () => {
-    setAlerts((previous) =>
-      previous.filter((alert) => alert.status !== "triggered")
-    );
+  const clearTriggered = async () => {
+    if (!user?.id || triggeredAlerts.length === 0) return;
 
-    setSuccess("Triggered alerts cleared.");
+    setError("");
+    setSuccess("");
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("price_alerts")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("status", "triggered");
+
+      if (deleteError) throw deleteError;
+
+      setAlerts((previous) =>
+        previous.filter((alert) => alert.status !== "triggered")
+      );
+
+      setSuccess("Triggered alerts cleared from Supabase.");
+    } catch (deleteError) {
+      console.error("Clear triggered alerts error:", deleteError);
+      setError(
+        deleteError.message ||
+          "Could not clear triggered alerts."
+      );
+    }
   };
 
   const statusBadge = (status) => {
@@ -479,11 +625,11 @@ export default function PriceAlertsPage() {
 
             <button
               type="submit"
-              disabled={loading || typeof selectedPrice !== "number"}
+              disabled={loading || creating || typeof selectedPrice !== "number"}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-tradex-success px-5 py-3 text-sm font-black text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <BellRing size={17} />
-              Create Alert
+              {creating ? "Saving..." : "Create Alert"}
             </button>
           </div>
         </form>
@@ -496,7 +642,7 @@ export default function PriceAlertsPage() {
               Your Alerts
             </h2>
             <p className="mt-1 text-xs text-tradex-muted">
-              Manage active and triggered price alerts.
+              Alerts are loaded from your secure Supabase account.
             </p>
           </div>
 
@@ -511,7 +657,12 @@ export default function PriceAlertsPage() {
           )}
         </div>
 
-        {alerts.length === 0 ? (
+        {loading ? (
+          <div className="flex items-center justify-center gap-2 px-4 py-12 text-sm text-tradex-muted">
+            <RefreshCw size={17} className="animate-spin" />
+            Loading your alerts...
+          </div>
+        ) : alerts.length === 0 ? (
           <div className="px-4 py-12 text-center">
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
               <Bell size={24} />
@@ -608,15 +759,15 @@ export default function PriceAlertsPage() {
 
           <div className="min-w-0">
             <h3 className="text-sm font-extrabold text-white">
-              Alert Monitoring Information
+              Supabase Database & Alert Monitoring
             </h3>
 
             <p className="mt-1 text-xs leading-5 text-tradex-muted">
-              Prices are provided by CoinGecko and may be delayed.
-              This version checks alerts approximately every 60 seconds
-              while this page remains open. Alerts are saved in this
-              browser on this device. Background alerts and guaranteed
-              notifications require a future secure backend service.
+              Your alerts are stored in Supabase with Row Level Security.
+              Each signed-in user can access only their own alerts.
+              Market prices are checked approximately every 60 seconds
+              while this page remains open. Background monitoring and
+              guaranteed notifications require a future server-side worker.
             </p>
 
             <p className="mt-2 text-[10px] text-tradex-muted">
