@@ -1,10 +1,17 @@
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   createChart,
   CandlestickSeries,
   LineSeries,
+  HistogramSeries,
 } from "lightweight-charts";
 import {
   ArrowLeft,
@@ -55,9 +62,9 @@ function calculateSMA(candles, period) {
   const result = [];
 
   for (let i = period - 1; i < candles.length; i++) {
-    const window = candles.slice(i - period + 1, i + 1);
+    const values = candles.slice(i - period + 1, i + 1);
     const average =
-      window.reduce((total, candle) => total + candle.close, 0) / period;
+      values.reduce((sum, candle) => sum + candle.close, 0) / period;
 
     result.push({
       time: candles[i].time,
@@ -75,7 +82,7 @@ function calculateEMA(candles, period) {
   const multiplier = 2 / (period + 1);
 
   let ema =
-    candles.slice(0, period).reduce((total, candle) => total + candle.close, 0) /
+    candles.slice(0, period).reduce((sum, candle) => sum + candle.close, 0) /
     period;
 
   result.push({
@@ -95,7 +102,176 @@ function calculateEMA(candles, period) {
   return result;
 }
 
-function ChartCanvas({ candles, chartType, enabledIndicators, height }) {
+function calculateRSI(candles, period = 14) {
+  if (!Array.isArray(candles) || candles.length <= period) return [];
+
+  const result = [];
+
+  let gains = 0;
+  let losses = 0;
+
+  for (let i = 1; i <= period; i++) {
+    const change = candles[i].close - candles[i - 1].close;
+
+    if (change > 0) gains += change;
+    else losses += Math.abs(change);
+  }
+
+  let averageGain = gains / period;
+  let averageLoss = losses / period;
+
+  function getRSI(gain, loss) {
+    if (loss === 0) return gain === 0 ? 50 : 100;
+
+    const relativeStrength = gain / loss;
+    return 100 - 100 / (1 + relativeStrength);
+  }
+
+  result.push({
+    time: candles[period].time,
+    value: getRSI(averageGain, averageLoss),
+  });
+
+  for (let i = period + 1; i < candles.length; i++) {
+    const change = candles[i].close - candles[i - 1].close;
+    const gain = Math.max(change, 0);
+    const loss = Math.max(-change, 0);
+
+    averageGain =
+      (averageGain * (period - 1) + gain) / period;
+
+    averageLoss =
+      (averageLoss * (period - 1) + loss) / period;
+
+    result.push({
+      time: candles[i].time,
+      value: getRSI(averageGain, averageLoss),
+    });
+  }
+
+  return result;
+}
+
+function calculateMACD(candles, fastPeriod = 12, slowPeriod = 26, signalPeriod = 9) {
+  if (!Array.isArray(candles) || candles.length < slowPeriod + signalPeriod) {
+    return { macd: [], signal: [], histogram: [] };
+  }
+
+  const fastEMA = calculateEMA(candles, fastPeriod);
+  const slowEMA = calculateEMA(candles, slowPeriod);
+
+  const fastMap = new Map(
+    fastEMA.map((item) => [item.time, item.value])
+  );
+
+  const macdValues = slowEMA
+    .filter((item) => fastMap.has(item.time))
+    .map((item) => ({
+      time: item.time,
+      value: fastMap.get(item.time) - item.value,
+    }));
+
+  if (macdValues.length < signalPeriod) {
+    return { macd: [], signal: [], histogram: [] };
+  }
+
+  const multiplier = 2 / (signalPeriod + 1);
+  const signal = [];
+
+  let signalValue =
+    macdValues
+      .slice(0, signalPeriod)
+      .reduce((sum, item) => sum + item.value, 0) / signalPeriod;
+
+  signal.push({
+    time: macdValues[signalPeriod - 1].time,
+    value: signalValue,
+  });
+
+  for (let i = signalPeriod; i < macdValues.length; i++) {
+    signalValue =
+      macdValues[i].value * multiplier +
+      signalValue * (1 - multiplier);
+
+    signal.push({
+      time: macdValues[i].time,
+      value: signalValue,
+    });
+  }
+
+  const signalMap = new Map(
+    signal.map((item) => [item.time, item.value])
+  );
+
+  const histogram = macdValues
+    .filter((item) => signalMap.has(item.time))
+    .map((item) => {
+      const value = item.value - signalMap.get(item.time);
+
+      return {
+        time: item.time,
+        value,
+        color: value >= 0 ? "#16C784" : "#EA3943",
+      };
+    });
+
+  return {
+    macd: macdValues.filter((item) => signalMap.has(item.time)),
+    signal,
+    histogram,
+  };
+}
+
+function calculateBollinger(candles, period = 20, multiplier = 2) {
+  if (!Array.isArray(candles) || candles.length < period) {
+    return { upper: [], middle: [], lower: [] };
+  }
+
+  const upper = [];
+  const middle = [];
+  const lower = [];
+
+  for (let i = period - 1; i < candles.length; i++) {
+    const values = candles
+      .slice(i - period + 1, i + 1)
+      .map((candle) => candle.close);
+
+    const average =
+      values.reduce((sum, value) => sum + value, 0) / period;
+
+    const variance =
+      values.reduce(
+        (sum, value) => sum + Math.pow(value - average, 2),
+        0
+      ) / period;
+
+    const deviation = Math.sqrt(variance);
+
+    middle.push({
+      time: candles[i].time,
+      value: average,
+    });
+
+    upper.push({
+      time: candles[i].time,
+      value: average + multiplier * deviation,
+    });
+
+    lower.push({
+      time: candles[i].time,
+      value: average - multiplier * deviation,
+    });
+  }
+
+  return { upper, middle, lower };
+}
+
+function ChartCanvas({
+  candles,
+  chartType,
+  enabledIndicators,
+  height,
+}) {
   const containerRef = useRef(null);
 
   const indicatorData = useMemo(() => {
@@ -108,6 +284,10 @@ function ChartCanvas({ candles, chartType, enabledIndicators, height }) {
         indicator.type === "SMA"
           ? calculateSMA(candles, indicator.period)
           : calculateEMA(candles, indicator.period);
+    }
+
+    if (enabledIndicators.bb) {
+      result.bb = calculateBollinger(candles, 20, 2);
     }
 
     return result;
@@ -192,6 +372,38 @@ function ChartCanvas({ candles, chartType, enabledIndicators, height }) {
       series.setData(data);
     }
 
+    if (enabledIndicators.bb && indicatorData.bb?.upper?.length) {
+      const upper = chart.addSeries(LineSeries, {
+        color: "#F59E0B",
+        lineWidth: 1,
+        lineStyle: 2,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false,
+      });
+
+      const middle = chart.addSeries(LineSeries, {
+        color: "#94A3B8",
+        lineWidth: 1,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false,
+      });
+
+      const lower = chart.addSeries(LineSeries, {
+        color: "#F59E0B",
+        lineWidth: 1,
+        lineStyle: 2,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false,
+      });
+
+      upper.setData(indicatorData.bb.upper);
+      middle.setData(indicatorData.bb.middle);
+      lower.setData(indicatorData.bb.lower);
+    }
+
     chart.timeScale().fitContent();
 
     const resizeObserver = new ResizeObserver((entries) => {
@@ -211,6 +423,131 @@ function ChartCanvas({ candles, chartType, enabledIndicators, height }) {
       chart.remove();
     };
   }, [candles, chartType, enabledIndicators, height, indicatorData]);
+
+  return <div ref={containerRef} className="w-full" style={{ height }} />;
+}
+
+function IndicatorPanel({ candles, type, height }) {
+  const containerRef = useRef(null);
+
+  const data = useMemo(() => {
+    if (type === "RSI") {
+      return {
+        rsi: calculateRSI(candles, 14),
+      };
+    }
+
+    return calculateMACD(candles, 12, 26, 9);
+  }, [candles, type]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+
+    if (!container || !candles.length) return undefined;
+
+    const chart = createChart(container, {
+      width: container.clientWidth,
+      height,
+      layout: {
+        background: { color: "#061226" },
+        textColor: "#94A3B8",
+        attributionLogo: true,
+      },
+      grid: {
+        vertLines: { color: "rgba(50, 80, 120, 0.10)" },
+        horzLines: { color: "rgba(50, 80, 120, 0.10)" },
+      },
+      rightPriceScale: {
+        borderColor: "rgba(100, 130, 170, 0.22)",
+      },
+      timeScale: {
+        borderColor: "rgba(100, 130, 170, 0.22)",
+        timeVisible: true,
+        secondsVisible: false,
+      },
+    });
+
+    if (type === "RSI" && data.rsi.length) {
+      const series = chart.addSeries(LineSeries, {
+        color: "#C084FC",
+        lineWidth: 2,
+        priceLineVisible: false,
+        lastValueVisible: true,
+      });
+
+      series.setData(data.rsi);
+
+      series.createPriceLine({
+        price: 70,
+        color: "#EA3943",
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: "70",
+      });
+
+      series.createPriceLine({
+        price: 30,
+        color: "#16C784",
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: "30",
+      });
+    }
+
+    if (type === "MACD" && data.macd.length) {
+      const histogram = chart.addSeries(HistogramSeries, {
+        priceLineVisible: false,
+        lastValueVisible: false,
+        base: 0,
+      });
+
+      const macdLine = chart.addSeries(LineSeries, {
+        color: "#269BFF",
+        lineWidth: 2,
+        priceLineVisible: false,
+      });
+
+      const signalLine = chart.addSeries(LineSeries, {
+        color: "#F59E0B",
+        lineWidth: 2,
+        priceLineVisible: false,
+      });
+
+      histogram.setData(data.histogram);
+      macdLine.setData(data.macd);
+      signalLine.setData(data.signal);
+
+      macdLine.createPriceLine({
+        price: 0,
+        color: "#64748B",
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: false,
+        title: "Zero",
+      });
+    }
+
+    chart.timeScale().fitContent();
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      if (!entries.length) return;
+
+      const width = Math.floor(entries[0].contentRect.width);
+
+      if (width > 0) {
+        chart.applyOptions({ width, height });
+      }
+    });
+
+    resizeObserver.observe(container);
+
+    return () => {
+      resizeObserver.disconnect();
+      chart.remove();
+    };
+  }, [candles, data, height, type]);
 
   return <div ref={containerRef} className="w-full" style={{ height }} />;
 }
@@ -238,6 +575,9 @@ export default function AdvancedChartPage() {
     sma50: false,
     ema20: false,
     ema50: false,
+    rsi: false,
+    macd: false,
+    bb: false,
   });
 
   const fetchChart = useCallback(async (manual = false) => {
@@ -355,10 +695,21 @@ export default function AdvancedChartPage() {
 
   const activeCount = Object.values(enabledIndicators).filter(Boolean).length;
 
+  const panelSpace =
+    (enabledIndicators.rsi ? 145 : 0) +
+    (enabledIndicators.macd ? 165 : 0);
+
   const chartHeight = Math.max(
-    280,
-    typeof window !== "undefined" ? window.innerHeight - 255 : 480
+    240,
+    typeof window !== "undefined"
+      ? window.innerHeight - 255 - panelSpace
+      : 480
   );
+
+  const enoughForRSI = candles.length > 14;
+  const enoughForMACD = candles.length >= 34;
+  const enoughForMovingAverage = candles.length >= 50;
+  const enoughForBollinger = candles.length >= 20;
 
   return (
     <main className="fixed inset-0 z-[200] flex h-[100dvh] flex-col overflow-hidden bg-[#030914] text-white">
@@ -474,7 +825,8 @@ export default function AdvancedChartPage() {
             <div className="flex flex-wrap gap-2">
               {INDICATORS.map((indicator) => {
                 const active = enabledIndicators[indicator.id];
-                const enoughCandles = candles.length >= indicator.period;
+                const enoughCandles =
+                  candles.length >= indicator.period;
 
                 return (
                   <button
@@ -497,11 +849,54 @@ export default function AdvancedChartPage() {
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={() => toggleIndicator("rsi")}
+                disabled={!enoughForRSI}
+                aria-pressed={enabledIndicators.rsi}
+                className={`min-h-10 rounded-xl border px-3 text-xs font-bold disabled:opacity-35 ${
+                  enabledIndicators.rsi
+                    ? "border-purple-400/50 bg-purple-400/10 text-purple-300"
+                    : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
+                }`}
+              >
+                RSI 14
+              </button>
+
+              <button
+                type="button"
+                onClick={() => toggleIndicator("macd")}
+                disabled={!enoughForMACD}
+                aria-pressed={enabledIndicators.macd}
+                className={`min-h-10 rounded-xl border px-3 text-xs font-bold disabled:opacity-35 ${
+                  enabledIndicators.macd
+                    ? "border-blue-400/50 bg-blue-400/10 text-blue-300"
+                    : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
+                }`}
+              >
+                MACD
+              </button>
+
+              <button
+                type="button"
+                onClick={() => toggleIndicator("bb")}
+                disabled={!enoughForBollinger}
+                aria-pressed={enabledIndicators.bb}
+                className={`min-h-10 rounded-xl border px-3 text-xs font-bold disabled:opacity-35 ${
+                  enabledIndicators.bb
+                    ? "border-amber-400/50 bg-amber-400/10 text-amber-300"
+                    : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
+                }`}
+              >
+                Bollinger Bands
+              </button>
             </div>
 
             <p className="mt-2 text-[10px] leading-5 text-slate-500">
-              Indicator calculate karne ke liye uske period jitne candles zaroori hain.
-              Abhi {candles.length} candles loaded hain.
+              Available candles: {candles.length}. RSI needs more than 14,
+              MACD needs at least 34, and Bollinger Bands needs 20 candles.
+              Indicators are analytical tools, not guaranteed trade signals.
             </p>
           </div>
         )}
@@ -595,7 +990,43 @@ export default function AdvancedChartPage() {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3 text-[10px] text-slate-500">
+            {enabledIndicators.rsi && (
+              <div className="mx-2 mt-2 overflow-hidden rounded-xl border border-[#15304F]">
+                <div className="flex items-center justify-between bg-[#08182C] px-3 py-2">
+                  <span className="text-xs font-bold text-purple-300">
+                    RSI (14)
+                  </span>
+                  <span className="text-[10px] text-slate-500">
+                    Overbought 70 · Oversold 30
+                  </span>
+                </div>
+                <IndicatorPanel
+                  candles={candles}
+                  type="RSI"
+                  height={125}
+                />
+              </div>
+            )}
+
+            {enabledIndicators.macd && (
+              <div className="mx-2 mt-2 overflow-hidden rounded-xl border border-[#15304F]">
+                <div className="flex items-center justify-between bg-[#08182C] px-3 py-2">
+                  <span className="text-xs font-bold text-blue-300">
+                    MACD (12, 26, 9)
+                  </span>
+                  <span className="text-[10px] text-slate-500">
+                    MACD · Signal · Histogram
+                  </span>
+                </div>
+                <IndicatorPanel
+                  candles={candles}
+                  type="MACD"
+                  height={145}
+                />
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3 pt-3 text-[10px] text-slate-500">
               <span>{candles.length} historical candles · {granularity}</span>
               <span>Data by CoinGecko</span>
             </div>
