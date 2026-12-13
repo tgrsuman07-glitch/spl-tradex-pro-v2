@@ -9,20 +9,55 @@ import BottomNavigation from "../components/BottomNavigation.jsx";
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+  };
+
+  const openSidebar = () => {
+    setSidebarOpen(true);
+  };
+
   return (
-    <div className="relative min-h-screen min-h-[100dvh] overflow-x-clip bg-tradex-background text-tradex-text">
+    <div className="relative isolate min-h-screen min-h-[100dvh] overflow-x-clip bg-tradex-background text-tradex-text">
+
+      {/* Background Atmosphere */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-tradex-blue/[0.07] blur-[120px]" />
+
+        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-tradex-electric/[0.04] blur-[120px]" />
+      </div>
+
+      {/* Accessibility: Skip to Main Content */}
+      <a
+        href="#main-content"
+        className="sr-only z-[100] rounded-xl bg-tradex-blue px-4 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to main content
+      </a>
+
+      {/* Sidebar */}
       <Sidebar
         open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        onClose={closeSidebar}
       />
 
-      <div className="min-h-screen min-h-[100dvh] w-full lg:pl-72">
+      {/* Main Application Shell */}
+      <div className="relative min-h-screen min-h-[100dvh] w-full lg:pl-72">
+
+        {/* Top Navigation */}
         <Topbar
-          onMenuClick={() => setSidebarOpen(true)}
+          onMenuClick={openSidebar}
         />
 
+        {/* Page Content */}
         <main
+          id="main-content"
+          tabIndex={-1}
           className="
+            relative
             mx-auto
             w-full
             max-w-[1800px]
@@ -44,11 +79,14 @@ export default function DashboardLayout() {
           </div>
         </main>
 
+        {/* Desktop Footer */}
         <footer
           className="
+            relative
             hidden
             border-t
             border-tradex-border/50
+            bg-tradex-background/50
             px-6
             py-5
             text-center
@@ -57,12 +95,16 @@ export default function DashboardLayout() {
             lg:block
           "
         >
-          © {new Date().getFullYear()} SPL TradeX Pro.
-          All rights reserved.
+          <p>
+            © {new Date().getFullYear()} SPL TradeX Pro.
+            All rights reserved.
+          </p>
         </footer>
       </div>
 
+      {/* Mobile Bottom Navigation */}
       <BottomNavigation />
+
     </div>
   );
 }
