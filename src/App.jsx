@@ -19,6 +19,7 @@ import SettingsPage from "./pages/SettingsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import WatchlistPage from "./pages/WatchlistPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
+import PriceAlertsPage from "./pages/PriceAlertsPage.jsx";
 
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
@@ -34,13 +35,13 @@ export default function App() {
 
         {/* Protected Application */}
         <Route element={<ProtectedRoute />}>
-          {/* Full-screen chart terminal - outside dashboard layout */}
+          {/* Full-screen chart terminal */}
           <Route
             path="/advanced-chart/:symbol"
             element={<AdvancedChartPage />}
           />
 
-          {/* Normal dashboard layout */}
+          {/* Dashboard Layout */}
           <Route path="/" element={<DashboardLayout />}>
             <Route index element={<DashboardPage />} />
             <Route path="markets" element={<MarketsPage />} />
@@ -51,6 +52,7 @@ export default function App() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="watchlist" element={<WatchlistPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="price-alerts" element={<PriceAlertsPage />} />
           </Route>
         </Route>
 
