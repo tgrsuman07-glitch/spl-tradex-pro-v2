@@ -22,12 +22,16 @@ import {
   Settings2,
   X,
   MousePointer2,
-  Minus,
   TrendingUp,
   MoveHorizontal,
   Trash2,
   Undo2,
   Crosshair,
+  Download,
+  Camera,
+  Target,
+  ShieldAlert,
+  Plus,
 } from "lucide-react";
 import { supabase } from "../lib/supabase.js";
 
@@ -80,10 +84,7 @@ function calculateSMA(candles, period) {
     const average =
       values.reduce((sum, candle) => sum + candle.close, 0) / period;
 
-    result.push({
-      time: candles[i].time,
-      value: average,
-    });
+    result.push({ time: candles[i].time, value: average });
   }
 
   return result;
@@ -99,18 +100,11 @@ function calculateEMA(candles, period) {
     candles.slice(0, period).reduce((sum, candle) => sum + candle.close, 0) /
     period;
 
-  result.push({
-    time: candles[period - 1].time,
-    value: ema,
-  });
+  result.push({ time: candles[period - 1].time, value: ema });
 
   for (let i = period; i < candles.length; i++) {
     ema = candles[i].close * multiplier + ema * (1 - multiplier);
-
-    result.push({
-      time: candles[i].time,
-      value: ema,
-    });
+    result.push({ time: candles[i].time, value: ema });
   }
 
   return result;
@@ -120,13 +114,11 @@ function calculateRSI(candles, period = 14) {
   if (!Array.isArray(candles) || candles.length <= period) return [];
 
   const result = [];
-
   let gains = 0;
   let losses = 0;
 
   for (let i = 1; i <= period; i++) {
     const change = candles[i].close - candles[i - 1].close;
-
     if (change > 0) gains += change;
     else losses += Math.abs(change);
   }
@@ -136,9 +128,8 @@ function calculateRSI(candles, period = 14) {
 
   function getRSI(gain, loss) {
     if (loss === 0) return gain === 0 ? 50 : 100;
-
-    const relativeStrength = gain / loss;
-    return 100 - 100 / (1 + relativeStrength);
+    const rs = gain / loss;
+    return 100 - 100 / (1 + rs);
   }
 
   result.push({
@@ -163,22 +154,14 @@ function calculateRSI(candles, period = 14) {
   return result;
 }
 
-function calculateMACD(
-  candles,
-  fastPeriod = 12,
-  slowPeriod = 26,
-  signalPeriod = 9
-) {
+function calculateMACD(candles, fastPeriod = 12, slowPeriod = 26, signalPeriod = 9) {
   if (!Array.isArray(candles) || candles.length < slowPeriod + signalPeriod) {
     return { macd: [], signal: [], histogram: [] };
   }
 
   const fastEMA = calculateEMA(candles, fastPeriod);
   const slowEMA = calculateEMA(candles, slowPeriod);
-
-  const fastMap = new Map(
-    fastEMA.map((item) => [item.time, item.value])
-  );
+  const fastMap = new Map(fastEMA.map((item) => [item.time, item.value]));
 
   const macdValues = slowEMA
     .filter((item) => fastMap.has(item.time))
@@ -195,9 +178,8 @@ function calculateMACD(
   const signal = [];
 
   let signalValue =
-    macdValues
-      .slice(0, signalPeriod)
-      .reduce((sum, item) => sum + item.value, 0) / signalPeriod;
+    macdValues.slice(0, signalPeriod).reduce((sum, item) => sum + item.value, 0) /
+    signalPeriod;
 
   signal.push({
     time: macdValues[signalPeriod - 1].time,
@@ -206,24 +188,17 @@ function calculateMACD(
 
   for (let i = signalPeriod; i < macdValues.length; i++) {
     signalValue =
-      macdValues[i].value * multiplier +
-      signalValue * (1 - multiplier);
+      macdValues[i].value * multiplier + signalValue * (1 - multiplier);
 
-    signal.push({
-      time: macdValues[i].time,
-      value: signalValue,
-    });
+    signal.push({ time: macdValues[i].time, value: signalValue });
   }
 
-  const signalMap = new Map(
-    signal.map((item) => [item.time, item.value])
-  );
+  const signalMap = new Map(signal.map((item) => [item.time, item.value]));
 
   const histogram = macdValues
     .filter((item) => signalMap.has(item.time))
     .map((item) => {
       const value = item.value - signalMap.get(item.time);
-
       return {
         time: item.time,
         value,
@@ -252,34 +227,177 @@ function calculateBollinger(candles, period = 20, multiplier = 2) {
       .slice(i - period + 1, i + 1)
       .map((candle) => candle.close);
 
-    const average =
-      values.reduce((sum, value) => sum + value, 0) / period;
+    const average = values.reduce((sum, value) => sum + value, 0) / period;
 
     const variance =
-      values.reduce(
-        (sum, value) => sum + Math.pow(value - average, 2),
-        0
-      ) / period;
+      values.reduce((sum, value) => sum + Math.pow(value - average, 2), 0) /
+      period;
 
     const deviation = Math.sqrt(variance);
 
-    middle.push({
-      time: candles[i].time,
-      value: average,
-    });
-
-    upper.push({
-      time: candles[i].time,
-      value: average + multiplier * deviation,
-    });
-
-    lower.push({
-      time: candles[i].time,
-      value: average - multiplier * deviation,
-    });
+    middle.push({ time: candles[i].time, value: average });
+    upper.push({ time: candles[i].time, value: average + multiplier * deviation });
+    lower.push({ time: candles[i].time, value: average - multiplier * deviation });
   }
 
   return { upper, middle, lower };
+}
+
+function TradePlanner({
+  symbol,
+  side,
+  setSide,
+  entry,
+  setEntry,
+  stopLoss,
+  setStopLoss,
+  takeProfit,
+  setTakeProfit,
+  onReset,
+}) {
+  const entryValue = Number(entry);
+  const stopValue = Number(stopLoss);
+  const targetValue = Number(takeProfit);
+
+  const valid =
+    entry !== "" &&
+    stopLoss !== "" &&
+    takeProfit !== "" &&
+    Number.isFinite(entryValue) &&
+    Number.isFinite(stopValue) &&
+    Number.isFinite(targetValue) &&
+    entryValue > 0 &&
+    stopValue > 0 &&
+    targetValue > 0 &&
+    (side === "long"
+      ? stopValue < entryValue && targetValue > entryValue
+      : stopValue > entryValue && targetValue < entryValue);
+
+  const risk = valid ? Math.abs(entryValue - stopValue) : 0;
+  const reward = valid ? Math.abs(targetValue - entryValue) : 0;
+  const ratio = valid && risk > 0 ? reward / risk : 0;
+
+  const fields = [
+    {
+      label: "ENTRY PRICE",
+      value: entry,
+      setter: setEntry,
+      color: "text-[#38BDF8]",
+    },
+    {
+      label: "STOP LOSS",
+      value: stopLoss,
+      setter: setStopLoss,
+      color: "text-red-400",
+    },
+    {
+      label: "TAKE PROFIT",
+      value: takeProfit,
+      setter: setTakeProfit,
+      color: "text-[#39FF14]",
+    },
+  ];
+
+  return (
+    <section className="shrink-0 border-b border-[#15304F] bg-[#071326] px-3 py-3 sm:px-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Target size={17} className="text-[#00B8FF]" />
+          <h2 className="text-sm font-extrabold">Trade Planner</h2>
+          <span className="rounded-md border border-[#1B4970] px-2 py-1 text-[9px] font-bold text-[#00B8FF]">
+            {symbol}/USD
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onReset}
+          className="text-[10px] font-bold text-slate-400 hover:text-white"
+        >
+          Reset levels
+        </button>
+      </div>
+
+      <div className="mb-3 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => setSide("long")}
+          aria-pressed={side === "long"}
+          className={`min-h-10 rounded-xl border text-xs font-extrabold ${
+            side === "long"
+              ? "border-[#16C784]/60 bg-[#16C784]/15 text-[#16C784]"
+              : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
+          }`}
+        >
+          BUY / LONG
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSide("short")}
+          aria-pressed={side === "short"}
+          className={`min-h-10 rounded-xl border text-xs font-extrabold ${
+            side === "short"
+              ? "border-red-500/60 bg-red-500/15 text-red-400"
+              : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
+          }`}
+        >
+          SELL / SHORT
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        {fields.map((field) => (
+          <label key={field.label} className="min-w-0">
+            <span className={`mb-1 block text-[9px] font-extrabold ${field.color}`}>
+              {field.label}
+            </span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              value={field.value}
+              onChange={(event) => field.setter(event.target.value)}
+              placeholder="0.00"
+              className="min-h-11 w-full min-w-0 rounded-lg border border-[#1B3859] bg-[#030914] px-2 text-xs font-bold text-white outline-none focus:border-[#00B8FF]"
+            />
+          </label>
+        ))}
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-[#1B3859] bg-[#030914] p-3">
+        <div>
+          <p className="text-[9px] text-slate-500">RISK</p>
+          <p className="mt-1 text-xs font-extrabold text-red-400">
+            {valid ? formatPrice(risk) : "—"}
+          </p>
+        </div>
+        <div>
+          <p className="text-[9px] text-slate-500">REWARD</p>
+          <p className="mt-1 text-xs font-extrabold text-[#39FF14]">
+            {valid ? formatPrice(reward) : "—"}
+          </p>
+        </div>
+        <div>
+          <p className="text-[9px] text-slate-500">RISK / REWARD</p>
+          <p className="mt-1 text-xs font-extrabold text-[#38BDF8]">
+            {valid ? `1 : ${ratio.toFixed(2)}` : "—"}
+          </p>
+        </div>
+      </div>
+
+      {!valid && (entry || stopLoss || takeProfit) && (
+        <p className="mt-2 text-[10px] text-amber-400">
+          Valid {side === "long" ? "LONG: SL below Entry and TP above Entry" : "SHORT: SL above Entry and TP below Entry"} values enter karo.
+        </p>
+      )}
+
+      <p className="mt-2 text-[9px] text-slate-500">
+        Planning tool only. Isse koi real order execute nahi hota.
+      </p>
+    </section>
+  );
 }
 
 function ChartCanvas({
@@ -289,7 +407,9 @@ function ChartCanvas({
   height,
   drawingTool,
   drawings,
+  tradePlan,
   onDrawingComplete,
+  onChartReady,
 }) {
   const containerRef = useRef(null);
   const pendingPointRef = useRef(null);
@@ -315,7 +435,6 @@ function ChartCanvas({
 
   useEffect(() => {
     const container = containerRef.current;
-
     if (!container || !candles.length) return undefined;
 
     const chart = createChart(container, {
@@ -380,7 +499,6 @@ function ChartCanvas({
 
     for (const indicator of INDICATORS) {
       const data = indicatorData[indicator.id];
-
       if (!enabledIndicators[indicator.id] || !data?.length) continue;
 
       const series = chart.addSeries(LineSeries, {
@@ -426,7 +544,6 @@ function ChartCanvas({
       lower.setData(indicatorData.bb.lower);
     }
 
-    // User-created drawing objects.
     for (const drawing of drawings) {
       if (drawing.type === "horizontal") {
         mainSeries.createPriceLine({
@@ -467,10 +584,8 @@ function ChartCanvas({
         ];
 
         levels.forEach((level) => {
-          const price = drawing.start.price + difference * level.ratio;
-
           mainSeries.createPriceLine({
-            price,
+            price: drawing.start.price + difference * level.ratio,
             color: level.ratio === 0.618 ? "#39FF14" : "#F59E0B",
             lineWidth: 1,
             lineStyle: 2,
@@ -481,23 +596,46 @@ function ChartCanvas({
       }
     }
 
+    // Trade planner price levels.
+    if (tradePlan.valid) {
+      mainSeries.createPriceLine({
+        price: tradePlan.entry,
+        color: "#38BDF8",
+        lineWidth: 2,
+        lineStyle: 0,
+        axisLabelVisible: true,
+        title: "ENTRY",
+      });
+
+      mainSeries.createPriceLine({
+        price: tradePlan.stopLoss,
+        color: "#EA3943",
+        lineWidth: 2,
+        lineStyle: 0,
+        axisLabelVisible: true,
+        title: "STOP LOSS",
+      });
+
+      mainSeries.createPriceLine({
+        price: tradePlan.takeProfit,
+        color: "#16C784",
+        lineWidth: 2,
+        lineStyle: 0,
+        axisLabelVisible: true,
+        title: "TAKE PROFIT",
+      });
+    }
+
     const handleChartClick = (param) => {
       if (drawingTool === "none" || !param.point || !param.time) return;
 
       const price = mainSeries.coordinateToPrice(param.point.y);
-
       if (price === null || !Number.isFinite(price)) return;
 
-      const point = {
-        time: param.time,
-        price,
-      };
+      const point = { time: param.time, price };
 
       if (drawingTool === "horizontal") {
-        onDrawingComplete({
-          type: "horizontal",
-          price,
-        });
+        onDrawingComplete({ type: "horizontal", price });
         return;
       }
 
@@ -520,15 +658,13 @@ function ChartCanvas({
 
     chart.subscribeClick(handleChartClick);
     chart.timeScale().fitContent();
+    onChartReady(chart);
 
     const resizeObserver = new ResizeObserver((entries) => {
       if (!entries.length) return;
-
       const width = Math.floor(entries[0].contentRect.width);
 
-      if (width > 0) {
-        chart.applyOptions({ width, height });
-      }
+      if (width > 0) chart.applyOptions({ width, height });
     });
 
     resizeObserver.observe(container);
@@ -536,6 +672,7 @@ function ChartCanvas({
     return () => {
       chart.unsubscribeClick(handleChartClick);
       resizeObserver.disconnect();
+      onChartReady(null);
       chart.remove();
       pendingPointRef.current = null;
     };
@@ -547,7 +684,9 @@ function ChartCanvas({
     indicatorData,
     drawingTool,
     drawings,
+    tradePlan,
     onDrawingComplete,
+    onChartReady,
   ]);
 
   return (
@@ -563,18 +702,12 @@ function IndicatorPanel({ candles, type, height }) {
   const containerRef = useRef(null);
 
   const data = useMemo(() => {
-    if (type === "RSI") {
-      return {
-        rsi: calculateRSI(candles, 14),
-      };
-    }
-
+    if (type === "RSI") return { rsi: calculateRSI(candles, 14) };
     return calculateMACD(candles, 12, 26, 9);
   }, [candles, type]);
 
   useEffect(() => {
     const container = containerRef.current;
-
     if (!container || !candles.length) return undefined;
 
     const chart = createChart(container, {
@@ -665,12 +798,8 @@ function IndicatorPanel({ candles, type, height }) {
 
     const resizeObserver = new ResizeObserver((entries) => {
       if (!entries.length) return;
-
       const width = Math.floor(entries[0].contentRect.width);
-
-      if (width > 0) {
-        chart.applyOptions({ width, height });
-      }
+      if (width > 0) chart.applyOptions({ width, height });
     });
 
     resizeObserver.observe(container);
@@ -704,6 +833,15 @@ export default function AdvancedChartPage() {
   const [drawingTool, setDrawingTool] = useState("none");
   const [drawings, setDrawings] = useState([]);
 
+  const [tradeSide, setTradeSide] = useState("long");
+  const [entry, setEntry] = useState("");
+  const [stopLoss, setStopLoss] = useState("");
+  const [takeProfit, setTakeProfit] = useState("");
+
+  const [chartApi, setChartApi] = useState(null);
+  const [screenshotBusy, setScreenshotBusy] = useState(false);
+  const [screenshotMessage, setScreenshotMessage] = useState("");
+
   const [enabledIndicators, setEnabledIndicators] = useState({
     sma20: false,
     sma50: false,
@@ -713,6 +851,33 @@ export default function AdvancedChartPage() {
     macd: false,
     bb: false,
   });
+
+  const tradePlan = useMemo(() => {
+    const entryValue = Number(entry);
+    const stopValue = Number(stopLoss);
+    const targetValue = Number(takeProfit);
+
+    const valid =
+      entry !== "" &&
+      stopLoss !== "" &&
+      takeProfit !== "" &&
+      Number.isFinite(entryValue) &&
+      Number.isFinite(stopValue) &&
+      Number.isFinite(targetValue) &&
+      entryValue > 0 &&
+      stopValue > 0 &&
+      targetValue > 0 &&
+      (tradeSide === "long"
+        ? stopValue < entryValue && targetValue > entryValue
+        : stopValue > entryValue && targetValue < entryValue);
+
+    return {
+      valid,
+      entry: entryValue,
+      stopLoss: stopValue,
+      takeProfit: targetValue,
+    };
+  }, [entry, stopLoss, takeProfit, tradeSide]);
 
   const fetchChart = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -780,7 +945,6 @@ export default function AdvancedChartPage() {
       );
 
       if (functionError) throw functionError;
-
       if (!data?.success || !Array.isArray(data.data)) return;
 
       const coin = data.data.find(
@@ -819,6 +983,9 @@ export default function AdvancedChartPage() {
     setSymbol(nextSymbol);
     setDrawings([]);
     setDrawingTool("none");
+    setEntry("");
+    setStopLoss("");
+    setTakeProfit("");
     navigate(`/advanced-chart/${nextSymbol}`, { replace: true });
   }
 
@@ -836,12 +1003,63 @@ export default function AdvancedChartPage() {
     ]);
   }, []);
 
+  const handleChartReady = useCallback((chart) => {
+    setChartApi(chart);
+  }, []);
+
   function undoDrawing() {
     setDrawings((current) => current.slice(0, -1));
   }
 
   function clearDrawings() {
     setDrawings([]);
+  }
+
+  function resetTradePlan() {
+    setEntry("");
+    setStopLoss("");
+    setTakeProfit("");
+  }
+
+  async function exportChartScreenshot() {
+    if (!chartApi || screenshotBusy) return;
+
+    setScreenshotBusy(true);
+    setScreenshotMessage("");
+
+    try {
+      const canvas = chartApi.takeScreenshot();
+
+      if (!canvas) {
+        throw new Error("Chart screenshot unavailable.");
+      }
+
+      const blob = await new Promise((resolve) => {
+        canvas.toBlob(resolve, "image/png");
+      });
+
+      if (!blob) throw new Error("PNG image create nahi hua.");
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `SPL-TRADEX-${symbol}-${range}-${Date.now()}.png`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+      setScreenshotMessage("Chart PNG download start ho gaya.");
+    } catch (err) {
+      console.error("Screenshot export error:", err);
+      setScreenshotMessage(
+        "Screenshot export nahi hua. Browser download permission check karo."
+      );
+    } finally {
+      setScreenshotBusy(false);
+    }
   }
 
   const activeCount = Object.values(enabledIndicators).filter(Boolean).length;
@@ -853,7 +1071,7 @@ export default function AdvancedChartPage() {
   const chartHeight = Math.max(
     240,
     typeof window !== "undefined"
-      ? window.innerHeight - 310 - panelSpace
+      ? window.innerHeight - 500 - panelSpace
       : 430
   );
 
@@ -953,6 +1171,20 @@ export default function AdvancedChartPage() {
 
           <button
             type="button"
+            onClick={exportChartScreenshot}
+            disabled={!chartApi || screenshotBusy || loading}
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/10 px-3 text-xs font-bold text-[#39FF14] disabled:opacity-40"
+          >
+            {screenshotBusy ? (
+              <RefreshCw size={15} className="animate-spin" />
+            ) : (
+              <Camera size={15} />
+            )}
+            Screenshot
+          </button>
+
+          <button
+            type="button"
             onClick={() => fetchChart(true)}
             disabled={loading || refreshing}
             aria-label="Refresh chart"
@@ -964,6 +1196,12 @@ export default function AdvancedChartPage() {
             />
           </button>
         </div>
+
+        {screenshotMessage && (
+          <p className="border-t border-[#15304F] px-4 py-2 text-[10px] text-[#39FF14]">
+            {screenshotMessage}
+          </p>
+        )}
 
         {indicatorsOpen && (
           <div className="border-t border-[#15304F] bg-[#08182C] px-3 py-3 sm:px-5">
@@ -1081,6 +1319,19 @@ export default function AdvancedChartPage() {
         </div>
       </section>
 
+      <TradePlanner
+        symbol={symbol}
+        side={tradeSide}
+        setSide={setTradeSide}
+        entry={entry}
+        setEntry={setEntry}
+        stopLoss={stopLoss}
+        setStopLoss={setStopLoss}
+        takeProfit={takeProfit}
+        setTakeProfit={setTakeProfit}
+        onReset={resetTradePlan}
+      />
+
       <nav className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[#15304F] bg-[#071326] px-3 py-2.5 sm:px-5">
         {Object.keys(RANGES).map((item) => (
           <button
@@ -1155,7 +1406,6 @@ export default function AdvancedChartPage() {
             "Trendline banane ke liye chart par do alag points tap karo."}
           {drawingTool === "fibonacci" &&
             "Fibonacci levels banane ke liye chart par do price points tap karo."}
-          {drawingTool === "none" && "Cursor mode active."}
         </div>
       )}
 
@@ -1198,7 +1448,9 @@ export default function AdvancedChartPage() {
                 height={chartHeight}
                 drawingTool={drawingTool}
                 drawings={drawings}
+                tradePlan={tradePlan}
                 onDrawingComplete={handleDrawingComplete}
+                onChartReady={handleChartReady}
               />
             </div>
 
@@ -1212,11 +1464,7 @@ export default function AdvancedChartPage() {
                     Overbought 70 · Oversold 30
                   </span>
                 </div>
-                <IndicatorPanel
-                  candles={candles}
-                  type="RSI"
-                  height={125}
-                />
+                <IndicatorPanel candles={candles} type="RSI" height={125} />
               </div>
             )}
 
@@ -1230,11 +1478,7 @@ export default function AdvancedChartPage() {
                     MACD · Signal · Histogram
                   </span>
                 </div>
-                <IndicatorPanel
-                  candles={candles}
-                  type="MACD"
-                  height={145}
-                />
+                <IndicatorPanel candles={candles} type="MACD" height={145} />
               </div>
             )}
 
