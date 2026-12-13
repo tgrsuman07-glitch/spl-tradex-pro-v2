@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,7 +11,6 @@ import {
   LockKeyhole,
   FileText,
   Settings,
-  Trash2,
   LogOut,
   ChevronRight,
   CircleUserRound,
@@ -27,6 +27,7 @@ import {
   KeyRound,
   Activity,
   CreditCard,
+  Sparkles,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext.jsx";
@@ -74,10 +75,7 @@ function ProfileItem({
         </p>
       </div>
 
-      <ChevronRight
-        size={19}
-        className="shrink-0 text-tradex-muted"
-      />
+      <ChevronRight size={19} className="shrink-0 text-tradex-muted" />
     </>
   );
 
@@ -93,11 +91,7 @@ function ProfileItem({
   }
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={className}
-    >
+    <button type="button" onClick={onClick} className={className}>
       {content}
     </button>
   );
@@ -108,7 +102,7 @@ function ProfileGroup({ title, description, children }) {
     <section className={`${panel} p-4 sm:p-6`}>
       <div className="mb-2">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tradex-electric sm:text-xs">
-          Account center
+          Account Center
         </p>
 
         <h2 className="mt-2 text-lg font-extrabold text-white sm:text-xl">
@@ -124,6 +118,43 @@ function ProfileGroup({ title, description, children }) {
         {children}
       </div>
     </section>
+  );
+}
+
+function QuickAction({ icon: Icon, title, subtitle, to, tone }) {
+  return (
+    <Link
+      to={to}
+      className="group relative min-w-0 overflow-hidden rounded-2xl border border-tradex-border/80 bg-gradient-to-br from-tradex-card to-tradex-elevated p-4 shadow-premium transition duration-200 hover:-translate-y-1 hover:border-tradex-electric/50 hover:shadow-blue-glow sm:rounded-3xl sm:p-5"
+    >
+      <div
+        className={`absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl transition group-hover:opacity-100 ${tone.glow}`}
+      />
+
+      <div
+        className={`relative flex h-12 w-12 items-center justify-center rounded-2xl border ${tone.box}`}
+      >
+        <Icon size={23} />
+      </div>
+
+      <h3 className="relative mt-4 text-sm font-extrabold text-white sm:text-base">
+        {title}
+      </h3>
+
+      <p className="relative mt-1 text-[10px] leading-5 text-tradex-secondary sm:text-xs">
+        {subtitle}
+      </p>
+
+      <div className="relative mt-3 flex items-center justify-between">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-tradex-muted">
+          Open
+        </span>
+        <ChevronRight
+          size={17}
+          className="text-tradex-muted transition group-hover:translate-x-1 group-hover:text-tradex-electric"
+        />
+      </div>
+    </Link>
   );
 }
 
@@ -160,13 +191,8 @@ export default function ProfilePage() {
       ? "Active Account"
       : "Verification Pending";
 
-  const showFeatureInfo = (feature) => {
-    setActiveInfo(feature);
-  };
-
-  const closeFeatureInfo = () => {
-    setActiveInfo("");
-  };
+  const showFeatureInfo = (feature) => setActiveInfo(feature);
+  const closeFeatureInfo = () => setActiveInfo("");
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -180,7 +206,7 @@ export default function ProfilePage() {
     } catch (error) {
       console.error("Logout failed:", error);
       setLogoutError(
-        error?.message || "Logout nahi ho paya. Dobara try karein."
+        error?.message || "Unable to log out. Please try again."
       );
       setLoggingOut(false);
     }
@@ -189,135 +215,158 @@ export default function ProfilePage() {
   return (
     <div className="min-w-0 space-y-6 pb-8 sm:space-y-8">
       <SectionHeading
-        eyebrow="Personal account"
+        eyebrow="Personal Account"
         title="My Profile"
         description="Manage your identity, security, wallet and account preferences."
       />
 
-      {/* Profile Hero */}
+      {/* Premium Profile Card */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-tradex-electric/25 bg-gradient-to-br from-[#0B2850] via-[#071A35] to-[#061226] p-5 shadow-blue-glow sm:p-8"
+        transition={{ duration: 0.35 }}
+        className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-tradex-electric/25 bg-gradient-to-br from-[#102F5B] via-[#0A1D39] to-[#061226] p-5 shadow-blue-glow sm:p-7"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 -z-10 h-52 w-52 rounded-full bg-tradex-blue/20 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl"
         />
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 left-1/4 -z-10 h-44 w-44 rounded-full bg-tradex-green/10 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 left-1/4 -z-10 h-56 w-56 rounded-full bg-emerald-400/10 blur-3xl"
         />
 
         <div className="relative flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-tradex-electric/30 bg-tradex-blue/15 text-tradex-electric shadow-blue-glow">
-            <CircleUserRound size={44} />
+          <div className="relative flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-[28px] border border-blue-300/30 bg-gradient-to-br from-blue-400/25 to-blue-700/10 text-blue-200 shadow-[0_0_35px_rgba(59,130,246,0.22)]">
+            <CircleUserRound size={48} strokeWidth={1.5} />
+            <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-4 border-[#0A1D39] bg-emerald-400 text-[#062018]">
+              <BadgeCheck size={15} />
+            </span>
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-tradex-electric sm:text-xs">
-              SPL TradeX Pro Member
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-300 sm:text-xs">
+                SPL TradeX Pro
+              </span>
+              <Sparkles size={14} className="text-emerald-300" />
+            </div>
 
-            <h2 className="mt-2 break-words text-xl font-black text-white sm:text-2xl">
+            <h2 className="mt-2 break-words text-2xl font-black tracking-tight text-white sm:text-3xl">
               {loading ? "Loading profile..." : fullName}
             </h2>
 
-            <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-tradex-secondary sm:text-sm">
-              <Mail size={14} className="shrink-0" />
+            <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-slate-300 sm:text-sm">
+              <Mail size={14} className="shrink-0 text-blue-300" />
               <span className="break-all">{email}</span>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-tradex-success/25 bg-tradex-success/10 px-3 py-1.5 text-[10px] font-bold text-tradex-success">
-                <span className="h-1.5 w-1.5 rounded-full bg-tradex-success" />
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-[10px] font-bold text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
                 {accountStatus}
               </span>
 
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-bold text-slate-300">
+              <span className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[10px] font-bold text-slate-300">
                 ID: {accountId}
               </span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-tradex-secondary">
-              Member Since
-            </p>
-            <p className="mt-2 text-sm font-extrabold text-white">
-              {createdAt}
-            </p>
-            <p className="mt-1 text-[10px] text-tradex-secondary">
-              Secure account
-            </p>
+          <div className="grid grid-cols-2 gap-2 sm:w-44 sm:grid-cols-1">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3 backdrop-blur-xl">
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                Member Since
+              </p>
+              <p className="mt-1 text-sm font-extrabold text-white">
+                {createdAt}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3 backdrop-blur-xl">
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                Account Type
+              </p>
+              <p className="mt-1 text-sm font-extrabold text-white">
+                Standard Member
+              </p>
+            </div>
           </div>
         </div>
       </motion.section>
 
-      {/* Quick Actions */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Link
-          to="/wallet"
-          className="group rounded-2xl border border-tradex-electric/20 bg-tradex-card p-4 transition hover:border-tradex-electric/50 hover:bg-tradex-blue/10"
-        >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tradex-blue/15 text-tradex-electric">
-            <Wallet size={22} />
-          </div>
-          <p className="mt-3 text-sm font-extrabold text-white">
-            Wallet
+      {/* Separate Wallet, Deposit, Withdrawal and KYC Cards */}
+      <section>
+        <div className="mb-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tradex-electric">
+            Quick Access
           </p>
-          <p className="mt-1 text-[10px] text-tradex-secondary">
-            Balance & activity
+          <h2 className="mt-1 text-lg font-extrabold text-white">
+            Financial Services
+          </h2>
+          <p className="mt-1 text-xs text-tradex-secondary">
+            Access your wallet and account verification services.
           </p>
-        </Link>
+        </div>
 
-        <Link
-          to="/wallet"
-          className="group rounded-2xl border border-tradex-border bg-tradex-card p-4 transition hover:border-tradex-electric/50"
-        >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tradex-green/10 text-tradex-success">
-            <ArrowDownToLine size={22} />
-          </div>
-          <p className="mt-3 text-sm font-extrabold text-white">
-            Add Money
-          </p>
-          <p className="mt-1 text-[10px] text-tradex-secondary">
-            Deposit center
-          </p>
-        </Link>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <QuickAction
+            icon={Wallet}
+            title="My Wallet"
+            subtitle="Balance and transactions"
+            to="/wallet"
+            tone={{
+              box: "border-blue-400/20 bg-blue-500/10 text-blue-300",
+              glow: "bg-blue-500/15",
+            }}
+          />
 
-        <Link
-          to="/wallet"
-          className="group rounded-2xl border border-tradex-border bg-tradex-card p-4 transition hover:border-tradex-electric/50"
-        >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tradex-blue/10 text-tradex-electric">
-            <ArrowUpFromLine size={22} />
-          </div>
-          <p className="mt-3 text-sm font-extrabold text-white">
-            Withdraw
-          </p>
-          <p className="mt-1 text-[10px] text-tradex-secondary">
-            Payout center
-          </p>
-        </Link>
+          <QuickAction
+            icon={ArrowDownToLine}
+            title="Add Money"
+            subtitle="Deposit funds"
+            to="/wallet"
+            tone={{
+              box: "border-emerald-400/20 bg-emerald-500/10 text-emerald-300",
+              glow: "bg-emerald-500/15",
+            }}
+          />
 
-        <button
-          type="button"
-          onClick={() => showFeatureInfo("KYC Verification")}
-          className="rounded-2xl border border-tradex-border bg-tradex-card p-4 text-left transition hover:border-tradex-electric/50"
-        >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tradex-warning/10 text-tradex-warning">
-            <Fingerprint size={22} />
-          </div>
-          <p className="mt-3 text-sm font-extrabold text-white">
-            KYC
-          </p>
-          <p className="mt-1 text-[10px] text-tradex-secondary">
-            Identity verification
-          </p>
-        </button>
+          <QuickAction
+            icon={ArrowUpFromLine}
+            title="Withdrawal"
+            subtitle="Payout requests"
+            to="/wallet"
+            tone={{
+              box: "border-cyan-400/20 bg-cyan-500/10 text-cyan-300",
+              glow: "bg-cyan-500/15",
+            }}
+          />
+
+          <button
+            type="button"
+            onClick={() => showFeatureInfo("KYC Verification")}
+            className="group relative min-w-0 overflow-hidden rounded-2xl border border-tradex-border/80 bg-gradient-to-br from-tradex-card to-tradex-elevated p-4 text-left shadow-premium transition duration-200 hover:-translate-y-1 hover:border-amber-400/40 sm:rounded-3xl sm:p-5"
+          >
+            <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-amber-500/10 blur-2xl" />
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/20 bg-amber-500/10 text-amber-300">
+              <Fingerprint size={23} />
+            </div>
+            <h3 className="relative mt-4 text-sm font-extrabold text-white sm:text-base">
+              KYC
+            </h3>
+            <p className="relative mt-1 text-[10px] leading-5 text-tradex-secondary sm:text-xs">
+              Identity verification
+            </p>
+            <div className="relative mt-3 flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-tradex-muted">
+                View
+              </span>
+              <ChevronRight size={17} className="text-tradex-muted" />
+            </div>
+          </button>
+        </div>
       </section>
 
       {/* Personal Information */}
@@ -348,7 +397,7 @@ export default function ProfilePage() {
         />
       </ProfileGroup>
 
-      {/* Wallet */}
+      {/* Wallet and Payments */}
       <ProfileGroup
         title="Wallet & Payments"
         description="Manage deposits, withdrawals and payment activity."
@@ -445,56 +494,74 @@ export default function ProfilePage() {
         />
       </ProfileGroup>
 
-      {/* Settings */}
-      <ProfileGroup
-        title="Settings"
-        description="Manage preferences and account-level options."
+      {/* Partner Login Card */}
+      <button
+        type="button"
+        onClick={() => showFeatureInfo("Partner Login")}
+        className="group relative flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl border border-blue-400/25 bg-gradient-to-r from-[#102F5B] via-[#0B2142] to-[#08172D] p-4 text-left shadow-blue-glow transition hover:border-blue-300/50 sm:rounded-3xl sm:p-5"
       >
-        <ProfileItem
-          icon={Settings}
-          title="Account Settings"
-          description="Open your account preferences."
-          to="/settings"
+        <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-blue-500/15 blur-3xl" />
+
+        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-blue-300/25 bg-blue-400/10 text-blue-200">
+          <Building2 size={26} />
+        </div>
+
+        <div className="relative min-w-0 flex-1">
+          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-blue-300">
+            Business Access
+          </p>
+          <h3 className="mt-1 text-base font-extrabold text-white">
+            Partner Login
+          </h3>
+          <p className="mt-1 text-xs leading-5 text-slate-300">
+            Access the dedicated partner portal.
+          </p>
+        </div>
+
+        <ChevronRight
+          size={21}
+          className="relative shrink-0 text-blue-300 transition group-hover:translate-x-1"
         />
+      </button>
 
-        <ProfileItem
-          icon={Trash2}
-          title="Delete Account"
-          description="Review the account deletion process and requirements."
-          badge="Protected action"
-          onClick={() => showFeatureInfo("Delete Account")}
-          danger
-        />
-      </ProfileGroup>
+      {/* Settings Card */}
+      <Link
+        to="/settings"
+        className="group flex min-w-0 items-center gap-4 rounded-2xl border border-tradex-border/80 bg-tradex-card p-4 shadow-premium transition hover:border-tradex-electric/40 sm:rounded-3xl sm:p-5"
+      >
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
+          <Settings size={23} />
+        </div>
 
-      {/* Partner Login */}
-      <section className="rounded-2xl border border-tradex-electric/25 bg-gradient-to-r from-[#0B2850] to-[#071A35] p-4 shadow-blue-glow sm:rounded-3xl sm:p-5">
-        <button
-          type="button"
-          onClick={() => showFeatureInfo("Partner Login")}
-          className="flex w-full min-w-0 items-center gap-3 text-left"
-        >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/25 bg-tradex-blue/15 text-tradex-electric">
-            <Building2 size={23} />
-          </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-extrabold text-white">
+            Settings
+          </h3>
+          <p className="mt-1 text-xs leading-5 text-tradex-secondary">
+            Manage preferences, security and account controls.
+          </p>
+        </div>
 
-          <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-extrabold text-white">
-              Partner Login
-            </h3>
-            <p className="mt-1 text-xs leading-5 text-tradex-secondary">
-              Access the dedicated partner portal.
-            </p>
-          </div>
+        <ChevronRight size={20} className="shrink-0 text-tradex-muted" />
+      </Link>
 
-          <ChevronRight
-            size={20}
-            className="shrink-0 text-tradex-electric"
-          />
-        </button>
+      {/* Need Help - directly below Settings */}
+      <section className={`${panel} flex items-center gap-3 p-4 sm:p-5`}>
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
+          <Headphones size={23} />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-extrabold text-white">
+            Need Help?
+          </h3>
+          <p className="mt-1 text-xs leading-5 text-tradex-secondary">
+            Contact and support services will be available after support integration.
+          </p>
+        </div>
       </section>
 
-      {/* Logout */}
+      {/* Logout - last action */}
       <section className="rounded-2xl border border-red-400/20 bg-red-500/[0.04] p-4 sm:rounded-3xl sm:p-5">
         <button
           type="button"
@@ -517,27 +584,8 @@ export default function ProfilePage() {
             </p>
           </div>
 
-          <ChevronRight
-            size={19}
-            className="shrink-0 text-red-400"
-          />
+          <ChevronRight size={19} className="shrink-0 text-red-400" />
         </button>
-      </section>
-
-      {/* Support */}
-      <section className={`${panel} flex items-center gap-3 p-4`}>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tradex-blue/10 text-tradex-electric">
-          <Headphones size={21} />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-extrabold text-white">
-            Need Help?
-          </h3>
-          <p className="mt-1 text-xs text-tradex-secondary">
-            Support center integration will be added separately.
-          </p>
-        </div>
       </section>
 
       <p className="text-center text-[10px] leading-5 text-tradex-muted">
@@ -581,16 +629,12 @@ export default function ProfilePage() {
               </h3>
 
               <p className="mt-3 text-sm leading-6 text-tradex-secondary">
-                Ye feature abhi secure backend aur dedicated page
-                integration ke liye pending hai. Is feature ko
-                activate karne se pehle proper verification aur
-                security controls add kiye jayenge.
+                This feature is pending secure backend and dedicated page integration. Verification and appropriate security controls must be implemented before it can be activated.
               </p>
 
               <div className="mt-5 rounded-2xl border border-tradex-warning/20 bg-tradex-warning/5 p-3">
                 <p className="text-xs leading-5 text-tradex-warning">
-                  Feature abhi active nahi hai. Aapka account data
-                  is action se change nahi hoga.
+                  This feature is not active yet. Your account data will not be changed by this action.
                 </p>
               </div>
 
@@ -634,8 +678,7 @@ export default function ProfilePage() {
               </h3>
 
               <p className="mt-3 text-center text-sm leading-6 text-tradex-secondary">
-                Kya aap sach mein apne SPL TradeX Pro account
-                se logout karna chahte hain?
+                Are you sure you want to log out of your SPL TradeX Pro account?
               </p>
 
               {logoutError && (
