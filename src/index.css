@@ -5,31 +5,55 @@
 @tailwind components;
 @tailwind utilities;
 
-/* =========================================
-   SPL TRADEX PRO - GLOBAL DESIGN SYSTEM
-   Premium Dark Fintech Theme
-========================================= */
+/* =====================================================
+   SPL TRADEX PRO
+   GLOBAL PREMIUM FINTECH DESIGN SYSTEM
+   Midnight Navy + Electric Blue + Emerald
+===================================================== */
 
 :root {
   color-scheme: dark;
 
+  /* Background */
   --tx-bg: #020817;
-  --tx-bg-secondary: #061226;
-  --tx-card: #07152B;
-  --tx-card-elevated: #0B1D36;
+  --tx-bg-secondary: #06152A;
+  --tx-surface: #06152A;
+  --tx-card: #071D35;
+  --tx-card-elevated: #0A2340;
 
+  /* Brand Colors */
   --tx-blue: #087BFF;
-  --tx-electric: #00B8FF;
-  --tx-green: #39FF14;
+  --tx-electric: #00D9FF;
+  --tx-cyan: #00D9FF;
+  --tx-green: #00D99A;
+  --tx-emerald: #00D99A;
+  --tx-gold: #FFC247;
+  --tx-purple: #9B6BFF;
 
-  --tx-text: #FFFFFF;
+  /* Text */
+  --tx-text: #F4F8FF;
   --tx-secondary: #A8B8CC;
   --tx-muted: #71839B;
 
-  --tx-border: #123B65;
-  --tx-success: #22C55E;
-  --tx-warning: #F59E0B;
-  --tx-danger: #EF4444;
+  /* Status */
+  --tx-border: #173A5C;
+  --tx-success: #00D99A;
+  --tx-warning: #FFC247;
+  --tx-danger: #FF5D73;
+
+  /* Radius */
+  --tx-radius-sm: 12px;
+  --tx-radius-md: 16px;
+  --tx-radius-lg: 20px;
+  --tx-radius-xl: 24px;
+
+  /* Shadows */
+  --tx-shadow-card: 0 14px 36px rgba(0, 0, 0, 0.22);
+  --tx-shadow-blue: 0 0 26px rgba(0, 140, 255, 0.16);
+  --tx-shadow-green: 0 0 22px rgba(0, 217, 154, 0.14);
+
+  /* Animation */
+  --tx-transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 
   font-family: "Inter", sans-serif;
   font-synthesis: none;
@@ -40,6 +64,10 @@
   color: var(--tx-text);
   background: var(--tx-bg);
 }
+
+/* =====================================================
+   GLOBAL RESET
+===================================================== */
 
 * {
   box-sizing: border-box;
@@ -58,13 +86,20 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
+
   background:
     radial-gradient(
-      ellipse at 15% 0%,
-      rgba(8, 123, 255, 0.09),
-      transparent 38%
+      ellipse at 12% -8%,
+      rgba(0, 140, 255, 0.12),
+      transparent 36%
+    ),
+    radial-gradient(
+      ellipse at 92% 12%,
+      rgba(0, 217, 255, 0.045),
+      transparent 30%
     ),
     var(--tx-bg);
+
   color: var(--tx-text);
 }
 
@@ -110,13 +145,18 @@ img {
   background: var(--tx-blue);
 }
 
-/* =========================================
-   SCROLLBAR
-========================================= */
+:focus-visible {
+  outline: 2px solid var(--tx-electric);
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   PREMIUM SCROLLBAR
+===================================================== */
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #123B65 #020817;
+  scrollbar-color: #21496D #020817;
 }
 
 *::-webkit-scrollbar {
@@ -130,117 +170,43 @@ img {
 
 *::-webkit-scrollbar-thumb {
   border-radius: 20px;
-  background: #123B65;
+  background: #21496D;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: #087BFF;
+  background: var(--tx-blue);
 }
 
-/* =========================================
-   REUSABLE GLASS SURFACES
-========================================= */
+/* =====================================================
+   LAYOUT UTILITIES
+===================================================== */
 
-.tx-glass {
-  border: 1px solid rgba(18, 59, 101, 0.8);
-  background: linear-gradient(
-    145deg,
-    rgba(11, 29, 54, 0.92),
-    rgba(7, 21, 43, 0.88)
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 12px 35px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
-.tx-card {
+.tx-container {
+  width: 100%;
   min-width: 0;
-  border: 1px solid var(--tx-border);
-  border-radius: 22px;
-  background: var(--tx-card);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  max-width: 1600px;
+  margin-inline: auto;
 }
 
-.tx-card-elevated {
-  min-width: 0;
-  border: 1px solid rgba(0, 184, 255, 0.22);
-  border-radius: 22px;
-  background: var(--tx-card-elevated);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 35px rgba(0, 0, 0, 0.22);
-}
+.tx-grid {
+  display: grid;
 
-/* =========================================
-   LIQUID GLASS BUTTON FOUNDATION
-========================================= */
-
-.glass-button {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-
-  border: 1px solid rgba(0, 184, 255, 0.35);
-  border-radius: 16px;
-
-  color: #FFFFFF;
-
-  background: linear-gradient(
-    145deg,
-    rgba(8, 123, 255, 0.96),
-    rgba(0, 75, 190, 0.96)
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 230px), 1fr)
   );
 
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 8px 24px rgba(8, 123, 255, 0.18);
-
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-
-  transition:
-    transform 0.22s ease,
-    box-shadow 0.22s ease,
-    border-color 0.22s ease;
+  gap: 16px;
 }
 
-.glass-button:active {
-  transform: scale(0.97);
+.tx-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-.glass-button:focus-visible {
-  outline: 2px solid var(--tx-electric);
-  outline-offset: 3px;
+.tx-number {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
-
-.tx-button-primary {
-  color: #03120A;
-  border: 1px solid rgba(57, 255, 20, 0.45);
-  background: linear-gradient(
-    135deg,
-    #39FF14,
-    #22C55E
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 8px 24px rgba(57, 255, 20, 0.12);
-}
-
-.tx-button-secondary {
-  color: #FFFFFF;
-  border: 1px solid rgba(0, 184, 255, 0.4);
-  background: linear-gradient(
-    135deg,
-    #087BFF,
-    #0752B8
-  );
-}
-
-/* =========================================
-   TEXT UTILITIES
-========================================= */
 
 .tx-heading {
   color: var(--tx-text);
@@ -256,40 +222,307 @@ img {
   color: var(--tx-muted);
 }
 
-.tx-number {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
+/* =====================================================
+   PREMIUM GLASS SURFACES
+===================================================== */
+
+.tx-glass {
+  border: 1px solid rgba(39, 83, 121, 0.62);
+
+  background: linear-gradient(
+    145deg,
+    rgba(10, 35, 64, 0.88),
+    rgba(6, 21, 42, 0.92)
+  );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    var(--tx-shadow-card);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
-/* =========================================
-   RESPONSIVE SAFETY
-========================================= */
+.tx-card {
+  min-width: 0;
 
-.tx-container {
+  border: 1px solid rgba(39, 83, 121, 0.58);
+  border-radius: var(--tx-radius-xl);
+
+  background: linear-gradient(
+    155deg,
+    rgba(10, 35, 64, 0.92),
+    rgba(7, 29, 53, 0.96)
+  );
+
+  box-shadow: var(--tx-shadow-card);
+}
+
+.tx-card-elevated {
+  min-width: 0;
+
+  border: 1px solid rgba(0, 217, 255, 0.20);
+  border-radius: var(--tx-radius-xl);
+
+  background: linear-gradient(
+    145deg,
+    rgba(12, 42, 72, 0.96),
+    rgba(7, 29, 53, 0.98)
+  );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 16px 42px rgba(0, 0, 0, 0.25);
+}
+
+.tx-panel {
+  border: 1px solid rgba(39, 83, 121, 0.48);
+  border-radius: var(--tx-radius-lg);
+  background: rgba(6, 21, 42, 0.72);
+}
+
+.tx-divider {
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(71, 119, 158, 0.42),
+    transparent
+  );
+}
+
+/* =====================================================
+   PREMIUM BUTTON SYSTEM
+   Legacy classes preserved
+===================================================== */
+
+.glass-button,
+.tx-button {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+  overflow: hidden;
+
+  border: 1px solid rgba(0, 217, 255, 0.30);
+  border-radius: 14px;
+
+  color: #FFFFFF;
+
+  background: linear-gradient(
+    135deg,
+    #087BFF,
+    #0752B8
+  );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 24px rgba(8, 123, 255, 0.16);
+
+  transition:
+    transform var(--tx-transition),
+    box-shadow var(--tx-transition),
+    border-color var(--tx-transition),
+    filter var(--tx-transition);
+}
+
+.glass-button:active,
+.tx-button:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.glass-button:focus-visible,
+.tx-button:focus-visible {
+  outline: 2px solid var(--tx-electric);
+  outline-offset: 3px;
+}
+
+/* Primary Emerald Button */
+
+.tx-button-primary {
+  color: #031A13;
+
+  border: 1px solid rgba(0, 217, 154, 0.5);
+
+  background: linear-gradient(
+    135deg,
+    #00D99A,
+    #00B981
+  );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 8px 24px rgba(0, 217, 154, 0.13);
+}
+
+/* Secondary Electric Blue Button */
+
+.tx-button-secondary {
+  color: #FFFFFF;
+
+  border: 1px solid rgba(0, 217, 255, 0.38);
+
+  background: linear-gradient(
+    135deg,
+    #087BFF,
+    #0752B8
+  );
+}
+
+/* Ghost Button */
+
+.tx-button-ghost {
+  color: var(--tx-secondary);
+
+  border: 1px solid rgba(71, 119, 158, 0.35);
+
+  background: rgba(255, 255, 255, 0.035);
+
+  box-shadow: none;
+}
+
+/* Danger Button */
+
+.tx-button-danger {
+  color: #FFFFFF;
+
+  border: 1px solid rgba(255, 93, 115, 0.35);
+
+  background: linear-gradient(
+    135deg,
+    #E94B65,
+    #B92F4A
+  );
+}
+
+.tx-button:disabled,
+.glass-button:disabled {
+  opacity: 0.55;
+  filter: grayscale(0.2);
+}
+
+/* =====================================================
+   PREMIUM FORM CONTROLS
+===================================================== */
+
+.tx-input,
+.tx-select,
+.tx-textarea {
   width: 100%;
   min-width: 0;
-  max-width: 1600px;
-  margin-inline: auto;
+
+  color: var(--tx-text);
+
+  border: 1px solid rgba(71, 119, 158, 0.42);
+  border-radius: 13px;
+
+  background: rgba(2, 8, 23, 0.56);
+
+  outline: none;
+
+  transition:
+    border-color var(--tx-transition),
+    box-shadow var(--tx-transition),
+    background var(--tx-transition);
 }
 
-.tx-grid {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 230px), 1fr)
-  );
-  gap: 16px;
+.tx-input,
+.tx-select {
+  min-height: 46px;
+  padding: 0 14px;
 }
+
+.tx-textarea {
+  min-height: 104px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.tx-input::placeholder,
+.tx-textarea::placeholder {
+  color: #71839B;
+}
+
+.tx-input:focus,
+.tx-select:focus,
+.tx-textarea:focus {
+  border-color: rgba(0, 217, 255, 0.68);
+
+  background: rgba(2, 12, 29, 0.82);
+
+  box-shadow:
+    0 0 0 3px rgba(0, 217, 255, 0.09);
+}
+
+.tx-input:disabled,
+.tx-select:disabled,
+.tx-textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   PREMIUM STATUS BADGES
+===================================================== */
+
+.tx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  min-height: 24px;
+  padding: 4px 9px;
+
+  border: 1px solid rgba(71, 119, 158, 0.32);
+  border-radius: 999px;
+
+  color: var(--tx-secondary);
+  background: rgba(255, 255, 255, 0.045);
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tx-badge-success {
+  color: var(--tx-green);
+  border-color: rgba(0, 217, 154, 0.24);
+  background: rgba(0, 217, 154, 0.08);
+}
+
+.tx-badge-warning {
+  color: var(--tx-gold);
+  border-color: rgba(255, 194, 71, 0.24);
+  background: rgba(255, 194, 71, 0.08);
+}
+
+.tx-badge-danger {
+  color: var(--tx-danger);
+  border-color: rgba(255, 93, 115, 0.24);
+  background: rgba(255, 93, 115, 0.08);
+}
+
+.tx-badge-info {
+  color: var(--tx-electric);
+  border-color: rgba(0, 217, 255, 0.24);
+  background: rgba(0, 217, 255, 0.08);
+}
+
+/* =====================================================
+   RESPONSIVE SAFETY
+===================================================== */
 
 .tx-card,
 .tx-glass,
 .tx-card-elevated {
   min-width: 0;
   overflow-wrap: break-word;
-}
-
-.tx-safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media (max-width: 374px) {
@@ -315,32 +548,47 @@ img {
   }
 }
 
-/* =========================================
-   ACCESSIBILITY & PERFORMANCE
-========================================= */
+/* =====================================================
+   PREMIUM HOVER EFFECTS
+   Desktop / Mouse Devices Only
+===================================================== */
 
 @media (hover: hover) and (pointer: fine) {
   .tx-card,
   .tx-card-elevated {
     transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+      border-color var(--tx-transition),
+      box-shadow var(--tx-transition),
+      transform var(--tx-transition);
   }
 
   .tx-card:hover,
   .tx-card-elevated:hover {
-    border-color: rgba(0, 184, 255, 0.45);
-    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+    border-color: rgba(0, 217, 255, 0.38);
+
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.29);
+  }
+
+  .glass-button:hover,
+  .tx-button:hover {
+    filter: brightness(1.06);
   }
 }
+
+/* =====================================================
+   ACCESSIBILITY & PERFORMANCE
+===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
+
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+
     transition-duration: 0.01ms !important;
   }
 }
