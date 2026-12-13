@@ -1,17 +1,25 @@
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, TrendingUp } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
+  TrendingUp,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { signInWithPassword, loading } = useAuth();
+  const { signInWithPassword, signInWithGoogle, loading } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const handleLogin = async (event) => {
@@ -34,6 +42,21 @@ export default function LoginPage() {
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setError("");
+    setGoogleSubmitting(true);
+
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      console.error("Google login failed:", err);
+      setError(
+        "Google sign-in could not start. Please try again."
+      );
+      setGoogleSubmitting(false);
     }
   };
 
@@ -74,7 +97,10 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label htmlFor="login-email" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
+              <label
+                htmlFor="login-email"
+                className="mb-2 block text-sm font-semibold text-[#DCE8F5]"
+              >
                 Email Address
               </label>
 
@@ -95,7 +121,10 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="login-password" className="mb-2 block text-sm font-semibold text-[#DCE8F5]">
+              <label
+                htmlFor="login-password"
+                className="mb-2 block text-sm font-semibold text-[#DCE8F5]"
+              >
                 Password
               </label>
 
@@ -125,14 +154,17 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm leading-5 text-red-300">
+              <div
+                role="alert"
+                className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm leading-5 text-red-300"
+              >
                 {error}
               </div>
             )}
 
             <button
               type="submit"
-              disabled={submitting || loading}
+              disabled={submitting || googleSubmitting || loading}
               className="flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#39FF14] to-[#22C55E] px-5 py-3 text-sm font-extrabold text-[#03120A] shadow-[0_8px_25px_rgba(57,255,20,0.13)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Signing in..." : "Sign In"}
@@ -141,18 +173,39 @@ export default function LoginPage() {
 
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-[#123B65]" />
-            <span className="text-xs text-[#71839B]">SECURE ACCESS</span>
+            <span className="text-xs text-[#71839B]">
+              OR CONTINUE WITH
+            </span>
             <div className="h-px flex-1 bg-[#123B65]" />
           </div>
 
-          <div className="flex items-center justify-center gap-2 text-xs text-[#A8B8CC]">
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={googleSubmitting || submitting || loading}
+            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#315071] bg-[#0B1D35] px-5 py-3 text-sm font-bold text-white transition hover:border-[#00B8FF] hover:bg-[#102746] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-sm font-black">
+              <span className="bg-gradient-to-r from-blue-500 via-green-500 to-red-500 bg-clip-text text-transparent">
+                G
+              </span>
+            </span>
+            {googleSubmitting
+              ? "Connecting to Google..."
+              : "Continue with Google"}
+          </button>
+
+          <div className="mt-6 flex items-center justify-center gap-2 text-xs text-[#A8B8CC]">
             <ShieldCheck size={16} className="text-[#39FF14]" />
             Your account is protected by secure authentication.
           </div>
 
           <p className="mt-7 text-center text-sm text-[#A8B8CC]">
             New to SPL TradeX Pro?{" "}
-            <Link to="/register" className="font-bold text-[#39FF14] hover:underline">
+            <Link
+              to="/register"
+              className="font-bold text-[#39FF14] hover:underline"
+            >
               Create Account
             </Link>
           </p>
