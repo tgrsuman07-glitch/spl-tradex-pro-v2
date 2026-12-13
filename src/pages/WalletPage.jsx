@@ -19,9 +19,12 @@ import {
   CheckCircle2,
   Landmark,
   ChevronRight,
+  Sparkles,
+  Activity,
+  TrendingUp,
 } from "lucide-react";
+
 import SectionHeading from "../components/SectionHeading.jsx";
-import StatCard from "../components/StatCard.jsx";
 
 const walletTabs = [
   { id: "all", label: "All Activity" },
@@ -78,12 +81,7 @@ export default function WalletPage() {
         maximumFractionDigits: 2,
       }
     ).format(parsedDepositAmount);
-  }, [
-    depositCurrency,
-    depositAmount,
-    validDepositAmount,
-    parsedDepositAmount,
-  ]);
+  }, [depositCurrency, validDepositAmount, parsedDepositAmount]);
 
   const validWithdrawAmount =
     withdrawAmount.trim() !== "" &&
@@ -93,101 +91,179 @@ export default function WalletPage() {
   return (
     <div className="min-w-0 space-y-6 pb-8 sm:space-y-8">
       <SectionHeading
-        eyebrow="Multi-currency funds center"
+        eyebrow="Multi-Currency Funds Center"
         title="My Wallet"
-        description="Manage your INR and USD deposit preferences and review wallet activity."
+        description="Manage your funds, deposit preferences and wallet activity."
       />
 
-      {/* Main Wallet */}
+      {/* Premium Main Wallet Card */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="relative min-w-0 overflow-hidden rounded-3xl border border-tradex-electric/30 bg-gradient-to-br from-[#0B2850] via-[#071A35] to-[#061226] p-5 shadow-blue-glow sm:p-7"
+        transition={{ duration: 0.35 }}
+        className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-blue-400/25 bg-gradient-to-br from-[#123A70] via-[#0A2143] to-[#061226] p-5 shadow-[0_15px_55px_rgba(0,90,200,0.18)] sm:rounded-[32px] sm:p-7"
       >
-        <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-tradex-blue/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-44 w-44 rounded-full bg-tradex-green/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-1/4 -z-10 h-52 w-52 rounded-full bg-emerald-400/10 blur-3xl" />
 
-        <div className="relative min-w-0">
+        <div className="relative">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2 text-sm font-bold text-white">
-              <Wallet size={20} className="shrink-0 text-tradex-electric" />
-              Main USD Wallet
+            <div className="flex items-center gap-2">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-300/20 bg-blue-400/10 text-blue-200">
+                <Wallet size={23} />
+              </div>
+
+              <div>
+                <p className="text-sm font-extrabold text-white">
+                  Main USD Wallet
+                </p>
+                <p className="mt-0.5 text-[10px] text-blue-200/70">
+                  SPL TradeX Pro
+                </p>
+              </div>
             </div>
 
-            <span className="inline-flex items-center gap-2 rounded-full border border-tradex-warning/30 bg-tradex-warning/10 px-3 py-1.5 text-[10px] font-bold text-tradex-warning">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1.5 text-[10px] font-bold text-amber-300">
               <Clock3 size={13} />
-              Backend pending
+              Backend Pending
             </span>
           </div>
 
-          <p className="mt-7 text-xs font-semibold text-tradex-secondary">
-            Available Balance
-          </p>
+          <div className="mt-8">
+            <div className="flex items-center gap-2 text-xs font-semibold text-blue-100/70">
+              <CircleDollarSign size={15} />
+              Available Balance
+            </div>
 
-          <h2 className="mt-2 break-words text-3xl font-black tracking-tight text-white sm:text-4xl">
-            USD — Not connected
-          </h2>
+            <h2 className="mt-3 break-words text-4xl font-black tracking-tight text-white sm:text-5xl">
+              USD — Not Connected
+            </h2>
 
-          <p className="mt-2 text-xs leading-5 text-tradex-secondary">
-            Your verified USD balance will appear after secure wallet integration.
-          </p>
+            <p className="mt-3 max-w-lg text-xs leading-6 text-blue-100/65 sm:text-sm">
+              Your verified USD balance will appear after secure wallet
+              integration.
+            </p>
+          </div>
 
+          {/* Wallet Summary */}
           <div className="mt-7 grid grid-cols-2 gap-3">
-            <div className="min-w-0 rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur sm:p-4">
-              <p className="text-xs text-tradex-secondary">
-                Total Deposits
-              </p>
-              <p className="mt-2 break-words text-sm font-extrabold text-white">
-                Not available
+            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-xl">
+              <div className="flex items-center gap-2 text-blue-100/65">
+                <ArrowDownToLine size={15} />
+                <span className="text-xs">Total Deposits</span>
+              </div>
+              <p className="mt-3 text-base font-extrabold text-white">
+                Not Available
               </p>
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur sm:p-4">
-              <p className="text-xs text-tradex-secondary">
-                Total Withdrawals
-              </p>
-              <p className="mt-2 break-words text-sm font-extrabold text-white">
-                Not available
+            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-xl">
+              <div className="flex items-center gap-2 text-blue-100/65">
+                <ArrowUpFromLine size={15} />
+                <span className="text-xs">Total Withdrawals</span>
+              </div>
+              <p className="mt-3 text-base font-extrabold text-white">
+                Not Available
               </p>
             </div>
+          </div>
+
+          {/* Main Wallet Actions */}
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <a
+              href="#deposit-center"
+              className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-green-500 px-3 text-sm font-extrabold text-[#052316] shadow-[0_5px_25px_rgba(16,185,129,0.2)] transition hover:brightness-110"
+            >
+              <ArrowDownToLine size={19} />
+              Add Money
+            </a>
+
+            <a
+              href="#withdraw-center"
+              className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border border-blue-300/30 bg-blue-400/10 px-3 text-sm font-extrabold text-white transition hover:bg-blue-400/20"
+            >
+              <ArrowUpFromLine size={19} />
+              Withdraw
+            </a>
+          </div>
+
+          <div className="mt-5 flex items-center gap-2 text-[10px] text-blue-100/50">
+            <ShieldCheck size={14} />
+            Secure wallet interface · Verified balance pending
           </div>
         </div>
       </motion.section>
 
       {/* Wallet Statistics */}
-      <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 sm:gap-4">
-        <StatCard
-          title="Available USD"
-          value="Not connected"
-          description="Verified wallet balance"
-          icon={CircleDollarSign}
-        />
-        <StatCard
-          title="Deposit History"
-          value="Not available"
-          description="Payment records pending"
-          icon={ArrowDownToLine}
-        />
-        <StatCard
-          title="Withdrawal History"
-          value="Not available"
-          description="Payout records pending"
-          icon={ArrowUpFromLine}
-        />
+      <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className={`${panel} p-4 sm:p-5`}>
+          <div className="flex items-center justify-between">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-300">
+              <CircleDollarSign size={21} />
+            </div>
+            <Activity size={17} className="text-tradex-muted" />
+          </div>
+          <p className="mt-4 text-xs text-tradex-secondary">
+            Available USD
+          </p>
+          <p className="mt-1 text-lg font-extrabold text-white">
+            Not Connected
+          </p>
+          <p className="mt-1 text-[10px] text-tradex-muted">
+            Verified wallet balance
+          </p>
+        </div>
+
+        <div className={`${panel} p-4 sm:p-5`}>
+          <div className="flex items-center justify-between">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-300">
+              <ArrowDownToLine size={21} />
+            </div>
+            <TrendingUp size={17} className="text-tradex-muted" />
+          </div>
+          <p className="mt-4 text-xs text-tradex-secondary">
+            Deposit History
+          </p>
+          <p className="mt-1 text-lg font-extrabold text-white">
+            Not Available
+          </p>
+          <p className="mt-1 text-[10px] text-tradex-muted">
+            Payment records pending
+          </p>
+        </div>
+
+        <div className={`${panel} p-4 sm:p-5`}>
+          <div className="flex items-center justify-between">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300">
+              <ArrowUpFromLine size={21} />
+            </div>
+            <History size={17} className="text-tradex-muted" />
+          </div>
+          <p className="mt-4 text-xs text-tradex-secondary">
+            Withdrawal History
+          </p>
+          <p className="mt-1 text-lg font-extrabold text-white">
+            Not Available
+          </p>
+          <p className="mt-1 text-[10px] text-tradex-muted">
+            Payout records pending
+          </p>
+        </div>
       </section>
 
       {/* Deposit Center */}
       <motion.section
+        id="deposit-center"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={panel}
+        className={`${panel} scroll-mt-24`}
       >
         <div className="border-b border-tradex-border/70 p-5 sm:p-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300">
               <ArrowDownToLine size={22} />
             </div>
+
             <div className="min-w-0">
               <h2 className="text-lg font-extrabold text-white">
                 Deposit Funds
@@ -220,13 +296,13 @@ export default function WalletPage() {
                       setDepositAmount("");
                     }}
                     aria-pressed={selected}
-                    className={`min-w-0 rounded-2xl border p-4 text-left transition-all duration-200 ${
+                    className={`min-w-0 rounded-2xl border p-4 text-left transition-all ${
                       selected
                         ? "border-tradex-electric bg-tradex-blue/15 shadow-blue-glow"
                         : "border-tradex-border bg-tradex-elevated hover:border-tradex-electric/50"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between">
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-xl ${
                           selected
@@ -257,8 +333,8 @@ export default function WalletPage() {
             </div>
           </div>
 
-          {/* Amount Input */}
-          <div className="min-w-0">
+          {/* Deposit Amount */}
+          <div>
             <label
               htmlFor="deposit-amount"
               className="mb-2 block text-sm font-bold text-white"
@@ -303,7 +379,7 @@ export default function WalletPage() {
             <div className="mt-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="text-tradex-secondary">
-                  Deposit amount
+                  Deposit Amount
                 </span>
                 <span className="break-all font-bold text-white">
                   {validDepositAmount ? formattedDepositAmount : "—"}
@@ -312,29 +388,29 @@ export default function WalletPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="text-tradex-secondary">
-                  Exchange rate
+                  Exchange Rate
                 </span>
                 <span className="font-bold text-tradex-warning">
-                  Awaiting live rate
+                  Awaiting Live Rate
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="text-tradex-secondary">
-                  Conversion fee
+                  Conversion Fee
                 </span>
                 <span className="font-bold text-white">
-                  Not calculated
+                  Not Calculated
                 </span>
               </div>
 
               <div className="border-t border-tradex-border pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-white">
-                    Final USD credit
+                    Final USD Credit
                   </span>
                   <span className="text-lg font-black text-tradex-electric">
-                    Not available
+                    Not Available
                   </span>
                 </div>
               </div>
@@ -347,7 +423,7 @@ export default function WalletPage() {
             </p>
           </div>
 
-          {/* Payment Provider */}
+          {/* Payment Method */}
           <div className="rounded-2xl border border-tradex-border bg-tradex-elevated p-4">
             <div className="flex items-center gap-2">
               <CreditCard size={18} className="text-tradex-electric" />
@@ -372,8 +448,8 @@ export default function WalletPage() {
               <div className="min-w-0 flex-1">
                 <p className="break-words text-sm font-bold text-white">
                   {depositCurrency === "INR"
-                    ? "Authorized INR payment provider"
-                    : "Authorized USD payment provider"}
+                    ? "Authorized INR Payment Provider"
+                    : "Authorized USD Payment Provider"}
                 </p>
                 <p className="mt-1 text-xs text-tradex-secondary">
                   Provider integration not connected
@@ -401,12 +477,16 @@ export default function WalletPage() {
         </div>
       </motion.section>
 
-      {/* Withdraw Funds */}
-      <section className={`${panel} p-4 sm:p-6`}>
+      {/* Withdrawal Center */}
+      <section
+        id="withdraw-center"
+        className={`${panel} scroll-mt-24 p-4 sm:p-6`}
+      >
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-tradex-green/20 bg-tradex-green/10 text-tradex-green">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-violet-400/20 bg-violet-500/10 text-violet-300">
             <ArrowUpFromLine size={22} />
           </div>
+
           <div className="min-w-0">
             <h2 className="text-lg font-extrabold text-white">
               Withdraw Funds
@@ -427,6 +507,7 @@ export default function WalletPage() {
 
           <div className="flex min-w-0 items-center rounded-2xl border border-tradex-border bg-tradex-elevated px-4 focus-within:border-tradex-electric">
             <span className="font-bold text-tradex-electric">$</span>
+
             <input
               id="withdraw-amount"
               type="number"
@@ -453,9 +534,10 @@ export default function WalletPage() {
           <div className="flex items-center gap-2 text-tradex-green">
             <ShieldCheck size={17} />
             <p className="text-sm font-bold">
-              Secure withdrawal processing
+              Secure Withdrawal Processing
             </p>
           </div>
+
           <p className="mt-2 text-xs leading-5 text-tradex-secondary">
             Withdrawals will be available after account verification,
             payment-provider approval and secure backend integration.
@@ -514,7 +596,7 @@ export default function WalletPage() {
           />
 
           <h3 className="mt-3 font-bold text-white">
-            No transaction records
+            No Transaction Records
           </h3>
 
           <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-tradex-secondary">
@@ -529,12 +611,12 @@ export default function WalletPage() {
         </div>
       </section>
 
-      {/* Security */}
-      <section className="rounded-2xl border border-tradex-green/20 bg-tradex-green/5 p-4 sm:rounded-3xl sm:p-5">
+      {/* Wallet Security */}
+      <section className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.04] p-4 sm:rounded-3xl sm:p-5">
         <div className="flex items-center gap-3">
           <ShieldCheck
             size={22}
-            className="shrink-0 text-tradex-green"
+            className="shrink-0 text-emerald-300"
           />
           <h3 className="font-extrabold text-white">
             Multi-Currency Wallet Security
@@ -551,7 +633,7 @@ export default function WalletPage() {
             <div key={item} className="flex items-start gap-2">
               <CheckCircle2
                 size={17}
-                className="mt-1 shrink-0 text-tradex-green"
+                className="mt-1 shrink-0 text-emerald-300"
               />
               <p className="min-w-0">{item}</p>
             </div>
@@ -565,14 +647,16 @@ export default function WalletPage() {
           size={21}
           className="shrink-0 text-tradex-electric"
         />
+
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-white">
-            Need wallet assistance?
+            Need Wallet Assistance?
           </p>
           <p className="mt-1 text-xs text-tradex-secondary">
             Support center integration will be added later.
           </p>
         </div>
+
         <ChevronRight
           size={18}
           className="shrink-0 text-tradex-muted"
@@ -580,7 +664,7 @@ export default function WalletPage() {
       </section>
 
       <p className="text-center text-[10px] leading-5 text-tradex-muted">
-        SPL TradeX Pro · USD base wallet · INR/USD deposit architecture
+        SPL TradeX Pro · USD Base Wallet · INR/USD Deposit Architecture
       </p>
     </div>
   );
