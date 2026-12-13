@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,38 +16,100 @@ import {
   BarChart3,
   X,
   Check,
-  Wallet,
+  RefreshCw,
+  LoaderCircle,
+  AlertCircle,
 } from "lucide-react";
 
 import SectionHeading from "../components/SectionHeading.jsx";
+import { supabase } from "../lib/supabase.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const catalogue = [
-  { id: 1, name: "Apple Inc.", symbol: "AAPL", category: "Stocks", icon: Activity },
-  { id: 2, name: "Bitcoin", symbol: "BTC", category: "Crypto", icon: Bitcoin },
-  { id: 3, name: "EUR / USD", symbol: "EURUSD", category: "Forex", icon: Globe2 },
-  { id: 4, name: "Microsoft Corporation", symbol: "MSFT", category: "Stocks", icon: CandlestickChart },
-  { id: 5, name: "Alphabet Inc.", symbol: "GOOGL", category: "Stocks", icon: CandlestickChart },
-  { id: 6, name: "Ethereum", symbol: "ETH", category: "Crypto", icon: Bitcoin },
-  { id: 7, name: "Solana", symbol: "SOL", category: "Crypto", icon: Bitcoin },
-  { id: 8, name: "British Pound / US Dollar", symbol: "GBPUSD", category: "Forex", icon: Globe2 },
-  { id: 9, name: "US Dollar / Japanese Yen", symbol: "USDJPY", category: "Forex", icon: Globe2 },
+  { name: "Apple Inc.", symbol: "AAPL", category: "Stocks", icon: Activity },
+  { name: "Bitcoin", symbol: "BTC", category: "Crypto", icon: Bitcoin },
+  { name: "EUR / USD", symbol: "EURUSD", category: "Forex", icon: Globe2 },
+  { name: "Microsoft Corporation", symbol: "MSFT", category: "Stocks", icon: CandlestickChart },
+  { name: "Alphabet Inc.", symbol: "GOOGL", category: "Stocks", icon: CandlestickChart },
+  { name: "Ethereum", symbol: "ETH", category: "Crypto", icon: Bitcoin },
+  { name: "Solana", symbol: "SOL", category: "Crypto", icon: Bitcoin },
+  { name: "British Pound / US Dollar", symbol: "GBPUSD", category: "Forex", icon: Globe2 },
+  { name: "US Dollar / Japanese Yen", symbol: "USDJPY", category: "Forex", icon: Globe2 },
 ];
-
-const initialAssets = catalogue.filter((asset) =>
-  ["AAPL", "BTC", "EURUSD"].includes(asset.symbol)
-);
 
 const categories = ["All", "Stocks", "Forex", "Crypto"];
 
 const panelClass =
   "min-w-0 rounded-2xl border border-tradex-border/80 bg-tradex-card shadow-premium sm:rounded-3xl";
 
+const toDatabaseType = (category) => category.toLowerCase();
+
+const fromDatabaseRow = (row) => {
+  const asset = catalogue.find(
+    (item) =>
+      item.symbol === row.symbol &&
+      toDatabaseType(item.category) === row.market_type
+  );
+
+  return {
+    name: row.display_name || asset?.name || row.symbol,
+    symbol: row.symbol,
+    category: asset?.category || (
+      row.market_type === "stocks"
+        ? "Stocks"
+        : row.market_type === "crypto"
+          ? "Crypto"
+          : "Forex"
+    ),
+    icon: asset?.icon || Activity,
+  };
+};
+
 export default function WatchlistPage() {
-  const [assets, setAssets] = useState(initialAssets);
+  const { user, isAuthenticated } = useAuth();
+
+  const [assets, setAssets] = useState([]);
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [showAddPanel, setShowAddPanel] = useState(false);
   const [addSearch, setAddSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [savingSymbol, setSavingSymbol] = useState("");
+  const [removingSymbol, setRemovingSymbol] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadWatchlist = useCallback(async () => {
+    if (!user?.id) {
+      setAssets([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data, error: fetchError } = await supabase
+        .from("watchlists")
+        .select("id, symbol, market_type, display_name, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (fetchError) throw fetchError;
+
+      setAssets((data || []).map(fromDatabaseRow));
+    } catch (err) {
+      console.error("Watchlist loading failed:", err);
+      setError(err.message || "Unable to load your watchlist.");
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    loadWatchlist();
+  }, [loadWatchlist]);
 
   const filteredAssets = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -70,6 +132,7 @@ export default function WatchlistPage() {
     return catalogue.filter((asset) => {
       const alreadyAdded = assets.some(
         (current) => current.symbol === asset.symbol
+          && current.category === asset.category
       );
 
       const matchesSearch =
@@ -81,37 +144,106 @@ export default function WatchlistPage() {
     });
   }, [assets, addSearch]);
 
-  function addAsset(asset) {
-    setAssets((current) =>
-      current.some((item) => item.symbol === asset.symbol)
-        ? current
-        : [...current, asset]
-    );
-    setShowAddPanel(false);
-    setAddSearch("");
+  async function addAsset(asset) {
+    if (!user?.id || savingSymbol) return;
+
+    setSavingSymbol(asset.symbol);
+    setError("");
+    setNotice("");
+
+    try {
+      const { error: insertError } = await supabase
+        .from("watchlists")
+        .insert({
+          user_id: user.id,
+          symbol: asset.symbol,
+          market_type: toDatabaseType(asset.category),
+          display_name: asset.name,
+        });
+
+      if (insertError) throw insertError;
+
+      setAssets((current) => [...current, asset]);
+      setShowAddPanel(false);
+      setAddSearch("");
+      setNotice(`${asset.symbol} added to your watchlist.`);
+    } catch (err) {
+      console.error("Watchlist insert failed:", err);
+      setError(
+        err.code === "23505"
+          ? "This asset is already in your watchlist."
+          : err.message || "Unable to add this asset."
+      );
+    } finally {
+      setSavingSymbol("");
+    }
   }
 
-  function removeAsset(symbol) {
-    setAssets((current) =>
-      current.filter((asset) => asset.symbol !== symbol)
-    );
-  }
+  async function removeAsset(asset) {
+    if (!user?.id || removingSymbol) return;
 
-  function restorePreview() {
-    setAssets(initialAssets);
-    setSearch("");
-    setActiveCategory("All");
+    setRemovingSymbol(asset.symbol);
+    setError("");
+    setNotice("");
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("watchlists")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("symbol", asset.symbol)
+        .eq("market_type", toDatabaseType(asset.category));
+
+      if (deleteError) throw deleteError;
+
+      setAssets((current) =>
+        current.filter(
+          (item) =>
+            !(
+              item.symbol === asset.symbol &&
+              item.category === asset.category
+            )
+        )
+      );
+
+      setNotice(`${asset.symbol} removed from your watchlist.`);
+    } catch (err) {
+      console.error("Watchlist delete failed:", err);
+      setError(err.message || "Unable to remove this asset.");
+    } finally {
+      setRemovingSymbol("");
+    }
   }
 
   const categoryCount = (category) =>
     assets.filter((asset) => asset.category === category).length;
+
+  if (!isAuthenticated || !user?.id) {
+    return (
+      <div className={`${panelClass} p-8 text-center`}>
+        <ShieldCheck size={32} className="mx-auto text-tradex-electric" />
+        <h2 className="mt-4 text-lg font-bold text-white">
+          Sign in required
+        </h2>
+        <p className="mt-2 text-sm text-tradex-secondary">
+          Please sign in to access your personal watchlist.
+        </p>
+        <Link
+          to="/login"
+          className="mt-5 inline-flex rounded-xl bg-tradex-green px-5 py-3 text-sm font-bold text-[#03110A]"
+        >
+          Sign In
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="min-w-0 space-y-7 pb-6 sm:space-y-9">
       <SectionHeading
         eyebrow="Personal market tracker"
         title="My Watchlist"
-        description="Keep your preferred stocks, currencies and digital assets together."
+        description="Your saved stocks, currencies and digital assets."
         action={
           <button
             type="button"
@@ -144,7 +276,7 @@ export default function WatchlistPage() {
             </h2>
 
             <p className="mt-2 text-xs leading-5 text-tradex-secondary sm:text-sm">
-              Instruments currently in this local preview.
+              Assets saved securely to your account.
             </p>
           </div>
 
@@ -169,6 +301,30 @@ export default function WatchlistPage() {
           ))}
         </div>
       </section>
+
+      {(error || notice) && (
+        <div
+          role="status"
+          className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
+            error
+              ? "border-tradex-warning/30 bg-tradex-warning/5 text-tradex-warning"
+              : "border-tradex-success/30 bg-tradex-success/5 text-tradex-success"
+          }`}
+        >
+          {error ? <AlertCircle size={18} /> : <Check size={18} />}
+          <p className="min-w-0 flex-1 break-words">{error || notice}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setError("");
+              setNotice("");
+            }}
+            aria-label="Dismiss message"
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
 
       <AnimatePresence>
         {showAddPanel && (
@@ -220,7 +376,7 @@ export default function WatchlistPage() {
 
                   return (
                     <div
-                      key={asset.symbol}
+                      key={`${asset.category}-${asset.symbol}`}
                       className="flex min-w-0 items-center gap-3 rounded-xl border border-tradex-border/70 bg-tradex-elevated/60 p-3"
                     >
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
@@ -238,10 +394,15 @@ export default function WatchlistPage() {
 
                       <button
                         type="button"
+                        disabled={Boolean(savingSymbol)}
                         onClick={() => addAsset(asset)}
-                        className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-tradex-green/30 bg-tradex-green/10 px-3 text-xs font-bold text-tradex-green hover:bg-tradex-green/20"
+                        className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-tradex-green/30 bg-tradex-green/10 px-3 text-xs font-bold text-tradex-green hover:bg-tradex-green/20 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <Plus size={15} />
+                        {savingSymbol === asset.symbol ? (
+                          <LoaderCircle size={15} className="animate-spin" />
+                        ) : (
+                          <Plus size={15} />
+                        )}
                         Add
                       </button>
                     </div>
@@ -254,7 +415,7 @@ export default function WatchlistPage() {
                     No more matching assets
                   </p>
                   <p className="mt-1 text-xs text-tradex-muted">
-                    All matching preview assets are already added.
+                    All matching catalogue assets are already saved.
                   </p>
                 </div>
               )}
@@ -270,7 +431,7 @@ export default function WatchlistPage() {
               Tracked Instruments
             </h2>
             <p className="mt-1 text-xs text-tradex-secondary">
-              Search, filter and manage your watchlist.
+              Search, filter and manage your saved watchlist.
             </p>
           </div>
 
@@ -322,19 +483,45 @@ export default function WatchlistPage() {
           <h2 className="text-base font-extrabold text-white sm:text-lg">
             Your Assets
           </h2>
-          <span className="text-[10px] text-tradex-muted sm:text-xs">
-            Local preview
-          </span>
+
+          <button
+            type="button"
+            onClick={loadWatchlist}
+            disabled={loading}
+            className="inline-flex items-center gap-2 text-xs font-semibold text-tradex-electric disabled:opacity-50"
+          >
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
         </div>
 
-        {filteredAssets.length > 0 ? (
+        {loading ? (
+          <div className={`${panelClass} flex items-center justify-center gap-3 p-10 text-sm text-tradex-secondary`}>
+            <LoaderCircle size={20} className="animate-spin text-tradex-electric" />
+            Loading your watchlist...
+          </div>
+        ) : error && assets.length === 0 ? (
+          <div className={`${panelClass} p-8 text-center`}>
+            <AlertCircle size={30} className="mx-auto text-tradex-warning" />
+            <p className="mt-3 text-sm font-bold text-white">
+              Watchlist could not be loaded
+            </p>
+            <button
+              type="button"
+              onClick={loadWatchlist}
+              className="mt-4 rounded-xl border border-tradex-electric/30 px-4 py-2 text-xs font-bold text-tradex-electric"
+            >
+              Try again
+            </button>
+          </div>
+        ) : filteredAssets.length > 0 ? (
           <AnimatePresence mode="popLayout">
             {filteredAssets.map((asset, index) => {
               const Icon = asset.icon;
 
               return (
                 <motion.article
-                  key={asset.symbol}
+                  key={`${asset.category}-${asset.symbol}`}
                   layout
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -361,18 +548,23 @@ export default function WatchlistPage() {
                         Price unavailable
                       </p>
                       <p className="mt-1 text-[10px] font-semibold text-tradex-warning">
-                        Live data pending
+                        Live data not connected
                       </p>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => removeAsset(asset.symbol)}
+                      disabled={Boolean(removingSymbol)}
+                      onClick={() => removeAsset(asset)}
                       aria-label={`Remove ${asset.name} from watchlist`}
                       title="Remove from watchlist"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-warning/20 bg-tradex-warning/5 text-tradex-warning transition hover:bg-tradex-warning/15"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-warning/20 bg-tradex-warning/5 text-tradex-warning transition hover:bg-tradex-warning/15 disabled:opacity-50"
                     >
-                      <Trash2 size={17} />
+                      {removingSymbol === asset.symbol ? (
+                        <LoaderCircle size={17} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={17} />
+                      )}
                     </button>
                   </div>
                 </motion.article>
@@ -383,22 +575,19 @@ export default function WatchlistPage() {
           <div className={`${panelClass} border-dashed px-5 py-12 text-center`}>
             <Search size={32} className="mx-auto text-tradex-muted" />
             <h3 className="mt-4 font-bold text-white">
-              No instruments found
+              Your watchlist is empty
             </h3>
             <p className="mt-2 text-xs leading-5 text-tradex-secondary">
-              Try another search or category.
+              Add your favourite instruments to start tracking them here.
             </p>
-
-            {assets.length === 0 && (
-              <button
-                type="button"
-                onClick={restorePreview}
-                className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-tradex-electric/25 bg-tradex-blue/10 px-4 py-2.5 text-xs font-bold text-tradex-electric hover:bg-tradex-blue/20"
-              >
-                <Plus size={15} />
-                Restore preview assets
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setShowAddPanel(true)}
+              className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-tradex-green/30 bg-tradex-green px-4 py-2.5 text-xs font-bold text-[#03110A]"
+            >
+              <Plus size={15} />
+              Add your first asset
+            </button>
           </div>
         )}
       </section>
@@ -414,7 +603,7 @@ export default function WatchlistPage() {
               Discover more assets
             </h3>
             <p className="mt-1 text-xs leading-5 text-tradex-secondary">
-              Browse the instrument catalogue.
+              Browse the available instrument catalogue.
             </p>
           </div>
         </div>
@@ -432,19 +621,19 @@ export default function WatchlistPage() {
         <div className="flex min-w-0 items-center gap-3">
           <ShieldCheck size={22} className="shrink-0 text-tradex-success" />
           <h3 className="font-extrabold text-white">
-            Verified Market Information
+            Account-protected Watchlist
           </h3>
         </div>
 
         <p className="mt-3 text-xs leading-6 text-tradex-secondary sm:text-sm">
-          This watchlist currently uses local preview data. Live prices and
-          permanently saved watchlists require verified market-data and secure
-          account integration.
+          Your saved instruments are stored in your account. Row-level security
+          restricts access to your own watchlist. Live market prices are not
+          connected yet.
         </p>
       </section>
 
       <p className="text-center text-[10px] leading-5 text-tradex-muted sm:text-xs">
-        SPL TradeX Pro · Watchlist synchronization pending.
+        SPL TradeX Pro · Secure Watchlist
       </p>
     </div>
   );
