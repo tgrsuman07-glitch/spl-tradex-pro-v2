@@ -21,6 +21,13 @@ import {
   RefreshCw,
   Settings2,
   X,
+  MousePointer2,
+  Minus,
+  TrendingUp,
+  MoveHorizontal,
+  Trash2,
+  Undo2,
+  Crosshair,
 } from "lucide-react";
 import { supabase } from "../lib/supabase.js";
 
@@ -44,6 +51,13 @@ const INDICATORS = [
   { id: "sma50", label: "SMA 50", color: "#FACC15", period: 50, type: "SMA" },
   { id: "ema20", label: "EMA 20", color: "#39FF14", period: 20, type: "EMA" },
   { id: "ema50", label: "EMA 50", color: "#C084FC", period: 50, type: "EMA" },
+];
+
+const DRAWING_TOOLS = [
+  { id: "none", label: "Cursor", icon: MousePointer2 },
+  { id: "horizontal", label: "Horizontal", icon: MoveHorizontal },
+  { id: "trendline", label: "Trendline", icon: TrendingUp },
+  { id: "fibonacci", label: "Fibonacci", icon: Crosshair },
 ];
 
 function formatPrice(value) {
@@ -137,11 +151,8 @@ function calculateRSI(candles, period = 14) {
     const gain = Math.max(change, 0);
     const loss = Math.max(-change, 0);
 
-    averageGain =
-      (averageGain * (period - 1) + gain) / period;
-
-    averageLoss =
-      (averageLoss * (period - 1) + loss) / period;
+    averageGain = (averageGain * (period - 1) + gain) / period;
+    averageLoss = (averageLoss * (period - 1) + loss) / period;
 
     result.push({
       time: candles[i].time,
@@ -152,7 +163,12 @@ function calculateRSI(candles, period = 14) {
   return result;
 }
 
-function calculateMACD(candles, fastPeriod = 12, slowPeriod = 26, signalPeriod = 9) {
+function calculateMACD(
+  candles,
+  fastPeriod = 12,
+  slowPeriod = 26,
+  signalPeriod = 9
+) {
   if (!Array.isArray(candles) || candles.length < slowPeriod + signalPeriod) {
     return { macd: [], signal: [], histogram: [] };
   }
@@ -271,8 +287,12 @@ function ChartCanvas({
   chartType,
   enabledIndicators,
   height,
+  drawingTool,
+  drawings,
+  onDrawingComplete,
 }) {
   const containerRef = useRef(null);
+  const pendingPointRef = useRef(null);
 
   const indicatorData = useMemo(() => {
     const result = {};
@@ -330,8 +350,10 @@ function ChartCanvas({
       },
     });
 
+    let mainSeries;
+
     if (chartType === "Candles") {
-      const mainSeries = chart.addSeries(CandlestickSeries, {
+      mainSeries = chart.addSeries(CandlestickSeries, {
         upColor: "#16C784",
         downColor: "#EA3943",
         borderUpColor: "#16C784",
@@ -342,7 +364,7 @@ function ChartCanvas({
 
       mainSeries.setData(candles);
     } else {
-      const mainSeries = chart.addSeries(LineSeries, {
+      mainSeries = chart.addSeries(LineSeries, {
         color: "#269BFF",
         lineWidth: 2,
         priceLineVisible: true,
@@ -404,6 +426,99 @@ function ChartCanvas({
       lower.setData(indicatorData.bb.lower);
     }
 
+    // User-created drawing objects.
+    for (const drawing of drawings) {
+      if (drawing.type === "horizontal") {
+        mainSeries.createPriceLine({
+          price: drawing.price,
+          color: "#39FF14",
+          lineWidth: 2,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: "Horizontal",
+        });
+      }
+
+      if (drawing.type === "trendline") {
+        const trendSeries = chart.addSeries(LineSeries, {
+          color: "#00B8FF",
+          lineWidth: 2,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: true,
+        });
+
+        trendSeries.setData([
+          { time: drawing.start.time, value: drawing.start.price },
+          { time: drawing.end.time, value: drawing.end.price },
+        ]);
+      }
+
+      if (drawing.type === "fibonacci") {
+        const difference = drawing.end.price - drawing.start.price;
+        const levels = [
+          { ratio: 0, label: "Fib 0" },
+          { ratio: 0.236, label: "Fib 23.6%" },
+          { ratio: 0.382, label: "Fib 38.2%" },
+          { ratio: 0.5, label: "Fib 50%" },
+          { ratio: 0.618, label: "Fib 61.8%" },
+          { ratio: 0.786, label: "Fib 78.6%" },
+          { ratio: 1, label: "Fib 100%" },
+        ];
+
+        levels.forEach((level) => {
+          const price = drawing.start.price + difference * level.ratio;
+
+          mainSeries.createPriceLine({
+            price,
+            color: level.ratio === 0.618 ? "#39FF14" : "#F59E0B",
+            lineWidth: 1,
+            lineStyle: 2,
+            axisLabelVisible: true,
+            title: level.label,
+          });
+        });
+      }
+    }
+
+    const handleChartClick = (param) => {
+      if (drawingTool === "none" || !param.point || !param.time) return;
+
+      const price = mainSeries.coordinateToPrice(param.point.y);
+
+      if (price === null || !Number.isFinite(price)) return;
+
+      const point = {
+        time: param.time,
+        price,
+      };
+
+      if (drawingTool === "horizontal") {
+        onDrawingComplete({
+          type: "horizontal",
+          price,
+        });
+        return;
+      }
+
+      if (drawingTool === "trendline" || drawingTool === "fibonacci") {
+        if (!pendingPointRef.current) {
+          pendingPointRef.current = point;
+          return;
+        }
+
+        const start = pendingPointRef.current;
+        pendingPointRef.current = null;
+
+        onDrawingComplete({
+          type: drawingTool,
+          start,
+          end: point,
+        });
+      }
+    };
+
+    chart.subscribeClick(handleChartClick);
     chart.timeScale().fitContent();
 
     const resizeObserver = new ResizeObserver((entries) => {
@@ -419,12 +534,29 @@ function ChartCanvas({
     resizeObserver.observe(container);
 
     return () => {
+      chart.unsubscribeClick(handleChartClick);
       resizeObserver.disconnect();
       chart.remove();
+      pendingPointRef.current = null;
     };
-  }, [candles, chartType, enabledIndicators, height, indicatorData]);
+  }, [
+    candles,
+    chartType,
+    enabledIndicators,
+    height,
+    indicatorData,
+    drawingTool,
+    drawings,
+    onDrawingComplete,
+  ]);
 
-  return <div ref={containerRef} className="w-full" style={{ height }} />;
+  return (
+    <div
+      ref={containerRef}
+      className={`w-full ${drawingTool !== "none" ? "cursor-crosshair" : ""}`}
+      style={{ height }}
+    />
+  );
 }
 
 function IndicatorPanel({ candles, type, height }) {
@@ -569,6 +701,8 @@ export default function AdvancedChartPage() {
   const [error, setError] = useState("");
   const [granularity, setGranularity] = useState("");
   const [indicatorsOpen, setIndicatorsOpen] = useState(false);
+  const [drawingTool, setDrawingTool] = useState("none");
+  const [drawings, setDrawings] = useState([]);
 
   const [enabledIndicators, setEnabledIndicators] = useState({
     sma20: false,
@@ -683,6 +817,8 @@ export default function AdvancedChartPage() {
 
   function changeSymbol(nextSymbol) {
     setSymbol(nextSymbol);
+    setDrawings([]);
+    setDrawingTool("none");
     navigate(`/advanced-chart/${nextSymbol}`, { replace: true });
   }
 
@@ -691,6 +827,21 @@ export default function AdvancedChartPage() {
       ...current,
       [id]: !current[id],
     }));
+  }
+
+  const handleDrawingComplete = useCallback((drawing) => {
+    setDrawings((current) => [
+      ...current,
+      { ...drawing, id: `${Date.now()}-${current.length}` },
+    ]);
+  }, []);
+
+  function undoDrawing() {
+    setDrawings((current) => current.slice(0, -1));
+  }
+
+  function clearDrawings() {
+    setDrawings([]);
   }
 
   const activeCount = Object.values(enabledIndicators).filter(Boolean).length;
@@ -702,13 +853,12 @@ export default function AdvancedChartPage() {
   const chartHeight = Math.max(
     240,
     typeof window !== "undefined"
-      ? window.innerHeight - 255 - panelSpace
-      : 480
+      ? window.innerHeight - 310 - panelSpace
+      : 430
   );
 
   const enoughForRSI = candles.length > 14;
   const enoughForMACD = candles.length >= 34;
-  const enoughForMovingAverage = candles.length >= 50;
   const enoughForBollinger = candles.length >= 20;
 
   return (
@@ -825,8 +975,7 @@ export default function AdvancedChartPage() {
             <div className="flex flex-wrap gap-2">
               {INDICATORS.map((indicator) => {
                 const active = enabledIndicators[indicator.id];
-                const enoughCandles =
-                  candles.length >= indicator.period;
+                const enoughCandles = candles.length >= indicator.period;
 
                 return (
                   <button
@@ -950,6 +1099,66 @@ export default function AdvancedChartPage() {
         ))}
       </nav>
 
+      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[#15304F] bg-[#08182C] px-3 py-2 sm:px-5">
+        <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          Draw
+        </span>
+
+        {DRAWING_TOOLS.map((tool) => {
+          const Icon = tool.icon;
+          const active = drawingTool === tool.id;
+
+          return (
+            <button
+              key={tool.id}
+              type="button"
+              onClick={() => setDrawingTool(tool.id)}
+              aria-pressed={active}
+              className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[11px] font-bold ${
+                active
+                  ? "border-[#00B8FF]/50 bg-[#087BFF]/15 text-[#00B8FF]"
+                  : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
+              }`}
+            >
+              <Icon size={14} />
+              {tool.label}
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={undoDrawing}
+          disabled={drawings.length === 0}
+          className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#1B3859] bg-[#0B1D36] px-3 text-[11px] font-bold text-slate-300 disabled:opacity-35"
+        >
+          <Undo2 size={14} />
+          Undo
+        </button>
+
+        <button
+          type="button"
+          onClick={clearDrawings}
+          disabled={drawings.length === 0}
+          className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 text-[11px] font-bold text-red-300 disabled:opacity-35"
+        >
+          <Trash2 size={14} />
+          Clear
+        </button>
+      </div>
+
+      {drawingTool !== "none" && (
+        <div className="shrink-0 border-b border-[#15304F] bg-[#0B1D36] px-3 py-2 text-[10px] text-[#00B8FF]">
+          {drawingTool === "horizontal" &&
+            "Chart par ek baar tap karo: Horizontal price level add hoga."}
+          {drawingTool === "trendline" &&
+            "Trendline banane ke liye chart par do alag points tap karo."}
+          {drawingTool === "fibonacci" &&
+            "Fibonacci levels banane ke liye chart par do price points tap karo."}
+          {drawingTool === "none" && "Cursor mode active."}
+        </div>
+      )}
+
       <section className="relative min-h-0 flex-1 overflow-auto bg-[#030914]">
         {loading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#030914]/90">
@@ -987,6 +1196,9 @@ export default function AdvancedChartPage() {
                 chartType={chartType}
                 enabledIndicators={enabledIndicators}
                 height={chartHeight}
+                drawingTool={drawingTool}
+                drawings={drawings}
+                onDrawingComplete={handleDrawingComplete}
               />
             </div>
 
