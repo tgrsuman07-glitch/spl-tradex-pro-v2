@@ -14,6 +14,8 @@ import MarketsPage from "./pages/MarketsPage.jsx";
 import AdvancedChartPage from "./pages/AdvancedChartPage.jsx";
 import PortfolioPage from "./pages/PortfolioPage.jsx";
 import WalletPage from "./pages/WalletPage.jsx";
+import AddMoneyPage from "./pages/AddMoneyPage.jsx";
+import WithdrawalPage from "./pages/WithdrawalPage.jsx";
 import OrdersPage from "./pages/OrdersPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
@@ -46,7 +48,12 @@ export default function App() {
             <Route index element={<DashboardPage />} />
             <Route path="markets" element={<MarketsPage />} />
             <Route path="portfolio" element={<PortfolioPage />} />
+
+            {/* Wallet and dedicated wallet pages */}
             <Route path="wallet" element={<WalletPage />} />
+            <Route path="wallet/add-money" element={<AddMoneyPage />} />
+            <Route path="wallet/withdraw" element={<WithdrawalPage />} />
+
             <Route path="orders" element={<OrdersPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="profile" element={<ProfilePage />} />
