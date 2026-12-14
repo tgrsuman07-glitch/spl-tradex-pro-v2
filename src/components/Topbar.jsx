@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Bell, Menu, Search, CircleUserRound,  } from "lucide-react";
+import { Bell, Menu, Search, CircleUserRound } from "lucide-react";
 
 export default function Topbar({ onMenuClick }) {
   return (
