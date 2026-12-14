@@ -43,18 +43,18 @@ function SidebarBrand({ onClose }) {
     <div className="relative border-b border-tradex-border px-5 py-6">
       <div className="flex items-center gap-3">
         <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/40 bg-tradex-gradient shadow-blue-glow">
-          <TrendingUp size={25} strokeWidth={2.5} className="text-white" />
+          <span className="bg-gradient-to-br from-white via-sky-100 to-emerald-300 bg-clip-text text-[34px] font-black italic leading-none text-transparent">S</span>
           <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-2 border-tradex-surface bg-tradex-green" />
         </div>
 
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[17px] font-black tracking-[0.08em] text-tradex-text">
-            SPL TRADEX
+            SPL TradeX Pro
           </h1>
           <div className="mt-1 flex items-center gap-1.5">
             <span className="h-px w-5 bg-tradex-electric" />
-            <p className="text-[9px] font-extrabold tracking-[0.32em] text-tradex-electric">
-              PRO TRADING
+            <p className="text-[9px] font-extrabold tracking-[0.18em] text-tradex-electric">
+              TRADE · INVEST · GROW
             </p>
           </div>
         </div>
