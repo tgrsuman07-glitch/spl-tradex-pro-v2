@@ -385,3 +385,34 @@ input, select, textarea {
   box-shadow: 0 16px 42px rgba(0,0,0,.24);
   backdrop-filter: blur(16px);
 }
+
+/* Unified premium application shell and responsive page surfaces */
+:root, html[data-theme="dark"] {
+  color-scheme: dark;
+  --tx-bg:#070B14; --tx-bg-secondary:#0A1220; --tx-surface:#0D1727;
+  --tx-card:#101C2E; --tx-card-elevated:#16263B; --tx-blue:#286BFF;
+  --tx-electric:#27BFFF; --tx-cyan:#27BFFF; --tx-green:#20E6A1;
+  --tx-emerald:#20E6A1; --tx-gold:#F5BD55; --tx-purple:#A18BFF;
+  --tx-text:#F4F8FF; --tx-secondary:#9AADC5; --tx-muted:#71849D;
+  --tx-border:#20344D; --tx-success:#20E6A1; --tx-warning:#F5BD55;
+  --tx-danger:#FF647C; --tx-shadow-card:0 16px 42px rgba(0,0,0,.32);
+}
+html, body, #root { min-height:100%; background:#070B14; color:#F4F8FF; }
+body { background:radial-gradient(ellipse at 12% -8%,rgba(39,191,255,.10),transparent 34%),radial-gradient(ellipse at 92% 18%,rgba(32,230,161,.045),transparent 28%),#070B14; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+[data-theme="light"] { color-scheme:dark !important; }
+[data-theme="light"] body { background:#070B14 !important; color:#F4F8FF !important; }
+.bg-tradex-background { background-color:#070B14; }
+.bg-tradex-surface { background-color:#0D1727; }
+.bg-tradex-card { background:linear-gradient(148deg,rgba(18,34,55,.97),rgba(11,21,36,.98)); }
+.bg-tradex-elevated { background:linear-gradient(145deg,rgba(25,44,68,.96),rgba(15,29,47,.98)); }
+.border-tradex-border { border-color:rgba(75,116,158,.26); }
+.shadow-premium { box-shadow:0 16px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.025); }
+.tx-glass,.tx-panel { border:1px solid rgba(75,132,190,.2); background:linear-gradient(145deg,rgba(18,34,55,.94),rgba(10,20,35,.96)); box-shadow:0 16px 42px rgba(0,0,0,.24); backdrop-filter:blur(16px); }
+button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:2px solid #27BFFF; outline-offset:3px; }
+* { scrollbar-width:thin; scrollbar-color:#29415F #0A1220; }
+*::-webkit-scrollbar { width:7px;height:7px; }
+*::-webkit-scrollbar-track { background:#0A1220; }
+*::-webkit-scrollbar-thumb { background:#29415F;border-radius:99px; }
+*::-webkit-scrollbar-thumb:hover { background:#27BFFF; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; } }
