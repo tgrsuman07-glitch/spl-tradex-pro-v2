@@ -272,7 +272,7 @@ export default function ProfilePage() {
         transition={{ duration: 0.35 }}
         className="relative isolate min-w-0 overflow-hidden rounded-[28px] border border-[var(--tx-blue)]/25 bg-[var(--tx-card)] shadow-[var(--tx-shadow-card)] sm:rounded-[34px]"
       >
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-[#12396B] via-[#0B1D39] to-[#050B16] opacity-95" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-[#142B48] via-[#0D1727] to-[#070B14] opacity-95" />
 
         <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-500/20 blur-[90px]" />
 
@@ -306,7 +306,7 @@ export default function ProfilePage() {
             <div className="relative mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-[32px] border border-blue-200/30 bg-gradient-to-br from-blue-300/25 via-blue-600/15 to-emerald-300/10 text-blue-100 shadow-[0_0_45px_rgba(59,130,246,0.20)] sm:mx-0 sm:h-32 sm:w-32">
               <CircleUserRound size={65} strokeWidth={1.25} />
 
-              <div className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-2xl border-4 border-[#0A1B34] bg-emerald-400 text-[#052319] shadow-lg">
+              <div className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-2xl border-4 border-[#0A1220] bg-emerald-400 text-[#0B241D] shadow-lg">
                 <BadgeCheck size={17} />
               </div>
             </div>
@@ -612,7 +612,7 @@ export default function ProfilePage() {
       <button
         type="button"
         onClick={() => setActiveInfo("Partner Login")}
-        className="group relative flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl border border-[var(--tx-blue)]/25 bg-gradient-to-r from-[#102F5B] via-[#0B2142] to-[#08172D] p-4 text-left shadow-[0_10px_35px_rgba(20,80,180,0.15)] transition hover:border-blue-300/50 sm:rounded-3xl sm:p-5"
+        className="group relative flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl border border-[var(--tx-blue)]/25 bg-gradient-to-r from-[#142B48] via-[#0D1B30] to-[#0A1220] p-4 text-left shadow-[0_10px_35px_rgba(20,80,180,0.15)] transition hover:border-blue-300/50 sm:rounded-3xl sm:p-5"
       >
         <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-blue-500/15 blur-3xl" />
 
