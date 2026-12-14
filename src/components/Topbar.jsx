@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Bell, Menu, Search, CircleUserRound, TrendingUp } from "lucide-react";
+import { Bell, Menu, Search, CircleUserRound,  } from "lucide-react";
 
 export default function Topbar({ onMenuClick }) {
   return (
@@ -8,7 +8,7 @@ export default function Topbar({ onMenuClick }) {
       <div className="flex min-w-0 items-center gap-2.5">
         <button type="button" onClick={onMenuClick} aria-label="Open navigation" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[.04] text-slate-300 transition hover:border-sky-300/40 hover:text-sky-200 active:scale-95 lg:hidden"><Menu size={20} /></button>
         <Link to="/" className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-300/25 bg-gradient-to-br from-sky-500/30 to-blue-700/20 text-sky-200 shadow-[0_0_22px_rgba(39,191,255,.14)]"><TrendingUp size={22} /></span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-300/25 bg-gradient-to-br from-sky-500/30 to-blue-700/20 text-sky-200 shadow-[0_0_22px_rgba(39,191,255,.14)]"><span className="bg-gradient-to-br from-white via-sky-100 to-emerald-300 bg-clip-text text-[30px] font-black italic leading-none text-transparent">S</span></span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-black tracking-wide text-white sm:text-base">SPL <span className="text-sky-300">TradeX Pro</span></span>
             <span className="mt-0.5 block truncate text-[8px] font-bold tracking-[.2em] text-slate-500 sm:text-[9px]">TRADE · INVEST · GROW</span>
