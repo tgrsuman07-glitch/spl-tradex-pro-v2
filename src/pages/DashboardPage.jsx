@@ -113,10 +113,10 @@ export default function DashboardPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-tradex-electric/25 p-5 shadow-premium sm:rounded-[30px] sm:p-7 lg:p-9"
+        className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-sky-400/40 p-5 shadow-[0_0_34px_rgba(36,123,255,.20),0_18px_48px_rgba(0,0,0,.38)] sm:rounded-[30px] sm:p-7 lg:p-9"
         style={{
           background:
-            "linear-gradient(135deg, color-mix(in srgb, var(--tx-blue) 13%, var(--tx-card)), var(--tx-card) 58%, color-mix(in srgb, var(--tx-green) 7%, var(--tx-card)))",
+            "radial-gradient(ellipse at 82% 50%, rgba(0,240,160,.18), transparent 38%), linear-gradient(115deg, #071B3D 0%, #0B2E69 52%, #061B2B 100%)",
         }}
       >
         <div
@@ -187,6 +187,7 @@ export default function DashboardPage() {
             value="Not connected"
             description="Wallet integration pending"
             icon={Wallet}
+            tone="blue"
           />
 
           <StatCard
@@ -194,6 +195,7 @@ export default function DashboardPage() {
             value="Not connected"
             description="Holdings integration pending"
             icon={BriefcaseBusiness}
+            tone="green"
           />
 
           <StatCard
@@ -201,6 +203,7 @@ export default function DashboardPage() {
             value="Not available"
             description="Verified trade history required"
             icon={TrendingUp}
+            tone="violet"
           />
 
           <StatCard
@@ -208,6 +211,7 @@ export default function DashboardPage() {
             value="Not connected"
             description="Broker integration pending"
             icon={Activity}
+            tone="gold"
           />
         </div>
       </section>
