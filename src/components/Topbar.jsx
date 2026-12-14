@@ -6,14 +6,10 @@ import {
   Menu,
   Search,
   CircleUserRound,
-  TrendingUp,
-  Sun,
-  Moon,
+  TrendingUp
 } from "lucide-react";
-import { useTheme } from "../context/ThemeContext.jsx";
 
 export default function Topbar({ onMenuClick }) {
-  const { isDark, toggleTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-tradex-border bg-tradex-background/95 px-3 shadow-[0_8px_30px_rgba(0,0,0,0.07)] backdrop-blur-2xl sm:h-[76px] sm:gap-3 sm:px-5 md:px-6 lg:px-8">
@@ -81,21 +77,6 @@ export default function Topbar({ onMenuClick }) {
             Trading Workspace
           </span>
         </div>
-
-        {/* Theme Switch */}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
-          title={`Switch to ${isDark ? "light" : "dark"} theme`}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-secondary transition hover:border-tradex-blue/50 hover:bg-tradex-blue/10 hover:text-tradex-electric active:scale-95"
-        >
-          {isDark ? (
-            <Sun size={19} />
-          ) : (
-            <Moon size={19} />
-          )}
-        </button>
 
         {/* Notifications */}
         <Link
