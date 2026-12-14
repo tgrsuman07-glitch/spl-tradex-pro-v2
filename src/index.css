@@ -365,3 +365,23 @@ input, select, textarea {
     transition-duration: .01ms !important;
   }
 }
+
+/* Shared component surfaces: keep every module visually consistent. */
+.bg-tradex-card {
+  background: linear-gradient(148deg, rgba(18, 34, 55, .97), rgba(11, 21, 36, .98));
+}
+.bg-tradex-elevated {
+  background: linear-gradient(145deg, rgba(25, 44, 68, .96), rgba(15, 29, 47, .98));
+}
+.border-tradex-border {
+  border-color: rgba(75, 116, 158, .26);
+}
+.shadow-premium {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.025);
+}
+.tx-panel {
+  border: 1px solid rgba(75,132,190,.2);
+  background: linear-gradient(145deg, rgba(18,34,55,.94), rgba(10,20,35,.96));
+  box-shadow: 0 16px 42px rgba(0,0,0,.24);
+  backdrop-filter: blur(16px);
+}
