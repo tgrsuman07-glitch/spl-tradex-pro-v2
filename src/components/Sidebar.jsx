@@ -23,83 +23,36 @@ import {
 } from "lucide-react";
 
 const navigation = [
-  {
-    label: "Dashboard",
-    path: "/",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Markets",
-    path: "/markets",
-    icon: CandlestickChart,
-  },
-  {
-    label: "Watchlist",
-    path: "/watchlist",
-    icon: Eye,
-  },
-  {
-    label: "Portfolio",
-    path: "/portfolio",
-    icon: BriefcaseBusiness,
-  },
-  {
-    label: "Wallet",
-    path: "/wallet",
-    icon: Wallet,
-  },
-  {
-    label: "Orders",
-    path: "/orders",
-    icon: ClipboardList,
-  },
-  {
-    label: "Price Alerts",
-    path: "/price-alerts",
-    icon: BellRing,
-  },
-  {
-    label: "Notifications",
-    path: "/notifications",
-    icon: Bell,
-  },
+  { label: "Dashboard", path: "/", icon: LayoutDashboard },
+  { label: "Markets", path: "/markets", icon: CandlestickChart },
+  { label: "Watchlist", path: "/watchlist", icon: Eye },
+  { label: "Portfolio", path: "/portfolio", icon: BriefcaseBusiness },
+  { label: "Wallet", path: "/wallet", icon: Wallet },
+  { label: "Orders", path: "/orders", icon: ClipboardList },
+  { label: "Price Alerts", path: "/price-alerts", icon: BellRing },
+  { label: "Notifications", path: "/notifications", icon: Bell },
 ];
 
 const accountNavigation = [
-  {
-    label: "Profile",
-    path: "/profile",
-    icon: UserRound,
-  },
-  {
-    label: "Settings",
-    path: "/settings",
-    icon: Settings,
-  },
+  { label: "Profile", path: "/profile", icon: UserRound },
+  { label: "Settings", path: "/settings", icon: Settings },
 ];
 
 function SidebarBrand({ onClose }) {
   return (
-    <div className="relative border-b border-tradex-border/60 px-5 py-6">
+    <div className="relative border-b border-tradex-border px-5 py-6">
       <div className="flex items-center gap-3">
-        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/30 bg-gradient-to-br from-tradex-blue to-[#064A9E] shadow-blue-glow">
-          <TrendingUp
-            size={26}
-            strokeWidth={2.5}
-            className="text-white"
-          />
-
+        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-tradex-electric/40 bg-tradex-gradient shadow-blue-glow">
+          <TrendingUp size={25} strokeWidth={2.5} className="text-white" />
           <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-2 border-tradex-surface bg-tradex-green" />
         </div>
 
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[17px] font-black tracking-[0.08em] text-white">
+          <h1 className="truncate text-[17px] font-black tracking-[0.08em] text-tradex-text">
             SPL TRADEX
           </h1>
-
           <div className="mt-1 flex items-center gap-1.5">
             <span className="h-px w-5 bg-tradex-electric" />
-
             <p className="text-[9px] font-extrabold tracking-[0.32em] text-tradex-electric">
               PRO TRADING
             </p>
@@ -110,13 +63,13 @@ function SidebarBrand({ onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="rounded-xl p-2 text-tradex-secondary transition hover:bg-tradex-elevated hover:text-white lg:hidden"
+          className="rounded-xl p-2 text-tradex-secondary transition hover:bg-tradex-card hover:text-tradex-text lg:hidden"
         >
           <X size={20} />
         </button>
       </div>
 
-      <div className="pointer-events-none absolute bottom-0 left-5 right-5 h-px bg-gradient-to-r from-transparent via-tradex-electric/30 to-transparent" />
+      <div className="pointer-events-none absolute bottom-0 left-5 right-5 h-px bg-gradient-to-r from-transparent via-tradex-electric/40 to-transparent" />
     </div>
   );
 }
@@ -133,17 +86,26 @@ function NavigationItem({ item, onClose }) {
     >
       {({ isActive }) => (
         <div
-          className={[
-            "relative flex min-h-[49px] items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 transition-all duration-200",
-            isActive
-              ? "border border-tradex-electric/20 bg-gradient-to-r from-tradex-blue/20 via-tradex-blue/10 to-transparent text-white shadow-glow"
-              : "border border-transparent text-tradex-secondary hover:border-tradex-border/70 hover:bg-tradex-elevated/80 hover:text-white",
-          ].join(" ")}
+          className="relative flex min-h-[49px] items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-3 transition-all duration-200"
+          style={{
+            borderColor: isActive
+              ? "color-mix(in srgb, var(--tx-electric) 35%, transparent)"
+              : "transparent",
+            background: isActive
+              ? "linear-gradient(100deg, color-mix(in srgb, var(--tx-blue) 16%, transparent), color-mix(in srgb, var(--tx-electric) 5%, transparent))"
+              : "transparent",
+            color: isActive
+              ? "var(--tx-text)"
+              : "var(--tx-secondary)",
+            boxShadow: isActive
+              ? "0 5px 20px color-mix(in srgb, var(--tx-blue) 10%, transparent)"
+              : "none",
+          }}
         >
           {isActive && (
             <motion.span
               layoutId="tradex-sidebar-active"
-              className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-tradex-electric shadow-blue-glow"
+              className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-tradex-electric"
               transition={{
                 type: "spring",
                 stiffness: 380,
@@ -153,24 +115,23 @@ function NavigationItem({ item, onClose }) {
           )}
 
           <div
-            className={[
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200",
-              isActive
-                ? "bg-tradex-blue/20 text-tradex-electric"
-                : "bg-white/[0.025] text-tradex-muted group-hover:bg-tradex-blue/10 group-hover:text-tradex-electric",
-            ].join(" ")}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200"
+            style={{
+              background: isActive
+                ? "color-mix(in srgb, var(--tx-blue) 15%, transparent)"
+                : "color-mix(in srgb, var(--tx-muted) 9%, transparent)",
+              color: isActive
+                ? "var(--tx-electric)"
+                : "var(--tx-secondary)",
+            }}
           >
-            <Icon
-              size={19}
-              strokeWidth={isActive ? 2.4 : 1.8}
-            />
+            <Icon size={19} strokeWidth={isActive ? 2.4 : 1.8} />
           </div>
 
           <span
-            className={[
-              "min-w-0 flex-1 truncate text-[13px] tracking-wide",
-              isActive ? "font-extrabold" : "font-semibold",
-            ].join(" ")}
+            className={`min-w-0 flex-1 truncate text-[13px] tracking-wide ${
+              isActive ? "font-extrabold" : "font-semibold"
+            }`}
           >
             {item.label}
           </span>
@@ -180,7 +141,7 @@ function NavigationItem({ item, onClose }) {
           ) : (
             <ChevronRight
               size={15}
-              className="shrink-0 text-transparent transition group-hover:translate-x-0.5 group-hover:text-tradex-muted"
+              className="shrink-0 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-70"
             />
           )}
         </div>
@@ -189,19 +150,14 @@ function NavigationItem({ item, onClose }) {
   );
 }
 
-function SidebarSection({
-  title,
-  items,
-  onClose,
-}) {
+function SidebarSection({ title, items, onClose }) {
   return (
     <section className="mb-6">
       <div className="mb-2.5 flex items-center justify-between px-3">
         <p className="text-[9px] font-extrabold uppercase tracking-[0.24em] text-tradex-muted">
           {title}
         </p>
-
-        <span className="h-px w-8 bg-tradex-border/70" />
+        <span className="h-px w-8 bg-tradex-border" />
       </div>
 
       <div className="space-y-1">
@@ -219,26 +175,37 @@ function SidebarSection({
 
 function SecurityCard() {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-tradex-success/20 bg-gradient-to-br from-tradex-success/[0.09] via-tradex-card to-tradex-surface p-4">
+    <div
+      className="relative overflow-hidden rounded-2xl border p-4"
+      style={{
+        borderColor: "color-mix(in srgb, var(--tx-success) 25%, var(--tx-border))",
+        background: "linear-gradient(145deg, color-mix(in srgb, var(--tx-success) 8%, var(--tx-card)), var(--tx-surface))",
+      }}
+    >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-tradex-success/[0.08] blur-2xl"
+        className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl"
+        style={{
+          background: "color-mix(in srgb, var(--tx-success) 15%, transparent)",
+        }}
       />
 
       <div className="relative">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-tradex-success/20 bg-tradex-success/10">
-            <ShieldCheck
-              size={19}
-              className="text-tradex-success"
-            />
+          <div
+            className="flex h-9 w-9 items-center justify-center rounded-xl border"
+            style={{
+              borderColor: "color-mix(in srgb, var(--tx-success) 25%, transparent)",
+              background: "color-mix(in srgb, var(--tx-success) 12%, transparent)",
+            }}
+          >
+            <ShieldCheck size={19} className="text-tradex-success" />
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="text-xs font-extrabold text-white">
+            <h3 className="text-xs font-extrabold text-tradex-text">
               Security Center
             </h3>
-
             <p className="mt-0.5 text-[9px] font-semibold text-tradex-success">
               SECURITY FIRST
             </p>
@@ -250,7 +217,7 @@ function SecurityCard() {
           financial integrations.
         </p>
 
-        <div className="mt-3 flex items-center gap-2 border-t border-tradex-border/50 pt-3">
+        <div className="mt-3 flex items-center gap-2 border-t border-tradex-border pt-3">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-tradex-success opacity-30" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-tradex-success" />
@@ -269,17 +236,27 @@ function PartnerLogin() {
   return (
     <Link
       to="/partner-login"
-      className="group flex min-h-[48px] items-center gap-3 rounded-xl border border-tradex-gold/20 bg-gradient-to-r from-tradex-gold/[0.09] to-transparent px-3.5 py-3 transition-all duration-200 hover:border-tradex-gold/40 hover:from-tradex-gold/[0.15]"
+      className="group flex min-h-[48px] items-center gap-3 rounded-xl border px-3.5 py-3 transition-all duration-200"
+      style={{
+        borderColor: "color-mix(in srgb, var(--tx-gold) 25%, transparent)",
+        background: "color-mix(in srgb, var(--tx-gold) 7%, transparent)",
+      }}
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-tradex-gold/20 bg-tradex-gold/10 text-tradex-gold">
+      <div
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+        style={{
+          borderColor: "color-mix(in srgb, var(--tx-gold) 25%, transparent)",
+          background: "color-mix(in srgb, var(--tx-gold) 12%, transparent)",
+          color: "var(--tx-gold)",
+        }}
+      >
         <Handshake size={19} />
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-extrabold text-white">
+        <p className="text-xs font-extrabold text-tradex-text">
           Partner Login
         </p>
-
         <p className="mt-0.5 text-[9px] text-tradex-muted">
           Partner access portal
         </p>
@@ -296,11 +273,8 @@ function PartnerLogin() {
 function SidebarContent({ onClose }) {
   return (
     <div className="flex h-full flex-col overflow-hidden bg-tradex-surface">
-
-      {/* Brand */}
       <SidebarBrand onClose={onClose} />
 
-      {/* Workspace Navigation */}
       <div className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-6">
         <SidebarSection
           title="Trading Workspace"
@@ -314,30 +288,25 @@ function SidebarContent({ onClose }) {
           onClose={onClose}
         />
 
-        {/* Security */}
         <div className="mt-5">
           <SecurityCard />
         </div>
       </div>
 
-      {/* Bottom Section */}
-      <div className="shrink-0 border-t border-tradex-border/60 bg-tradex-background/40 p-4">
-
-        {/* Partner Login at Bottom */}
+      <div className="shrink-0 border-t border-tradex-border bg-tradex-background p-4">
         <PartnerLogin />
 
         <div className="mt-4 flex items-center justify-between px-1">
           <div>
-            <p className="text-[10px] font-extrabold tracking-wide text-white">
+            <p className="text-[10px] font-extrabold tracking-wide text-tradex-text">
               SPL TradeX Pro
             </p>
-
             <p className="mt-1 text-[9px] text-tradex-muted">
               Professional Trading Platform
             </p>
           </div>
 
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-tradex-border/70 bg-tradex-elevated text-tradex-electric">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-electric">
             <Activity size={15} />
           </div>
         </div>
@@ -349,16 +318,13 @@ function SidebarContent({ onClose }) {
 export default function Sidebar({ open, onClose }) {
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-tradex-border/60 bg-tradex-surface shadow-[12px_0_45px_rgba(0,0,0,0.12)] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-tradex-border bg-tradex-surface shadow-[12px_0_45px_rgba(0,0,0,0.12)] lg:block">
         <SidebarContent onClose={onClose} />
       </aside>
 
-      {/* Mobile Sidebar */}
       <AnimatePresence>
         {open && (
           <>
-            {/* Overlay */}
             <motion.button
               type="button"
               aria-label="Close navigation overlay"
@@ -366,10 +332,9 @@ export default function Sidebar({ open, onClose }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={onClose}
-              className="fixed inset-0 z-50 cursor-default bg-black/75 backdrop-blur-[3px] lg:hidden"
+              className="fixed inset-0 z-50 cursor-default bg-black/60 backdrop-blur-[3px] lg:hidden"
             />
 
-            {/* Drawer */}
             <motion.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
@@ -379,7 +344,7 @@ export default function Sidebar({ open, onClose }) {
                 stiffness: 320,
                 damping: 32,
               }}
-              className="fixed inset-y-0 left-0 z-[51] w-[min(84vw,320px)] overflow-hidden border-r border-tradex-border/70 bg-tradex-surface shadow-2xl lg:hidden"
+              className="fixed inset-y-0 left-0 z-[51] w-[min(84vw,320px)] overflow-hidden border-r border-tradex-border bg-tradex-surface shadow-2xl lg:hidden"
             >
               <SidebarContent onClose={onClose} />
             </motion.aside>
