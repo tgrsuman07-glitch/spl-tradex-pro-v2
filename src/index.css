@@ -534,3 +534,23 @@ button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
 }
+
+/* Rich card treatment for the token-based pages (markets, wallet, portfolio, profile). */
+.tradex-app-shell main [class*="bg-[var(--tx-card)]"],
+.tradex-app-shell main [class*="bg-tradex-card"] {
+  background:linear-gradient(145deg,rgba(17,43,76,.96),rgba(7,19,39,.98))!important;
+}
+.tradex-app-shell main [class*="bg-[var(--tx-card-elevated)]"],
+.tradex-app-shell main [class*="bg-tradex-elevated"] {
+  background:linear-gradient(145deg,rgba(22,55,91,.92),rgba(10,28,52,.96))!important;
+}
+.tradex-app-shell main [class*="border-[var(--tx-border)]"],
+.tradex-app-shell main [class*="border-tradex-border"] {
+  border-color:rgba(64,132,198,.30)!important;
+}
+.tradex-app-shell main [class*="border-[var(--tx-blue)]"] { border-color:rgba(36,123,255,.42)!important; }
+.tradex-app-shell main [class*="border-[var(--tx-success)]"] { border-color:rgba(0,240,160,.36)!important; }
+.tradex-app-shell main [class*="border-[var(--tx-warning)]"] { border-color:rgba(255,194,71,.38)!important; }
+.tradex-app-shell main [class*="text-[var(--tx-text)]"] { color:#F7FAFF!important; }
+.tradex-app-shell main [class*="text-[var(--tx-secondary)]"] { color:#A9BCD5!important; }
+.tradex-app-shell main [class*="text-[var(--tx-muted)]"] { color:#8298B7!important; }
