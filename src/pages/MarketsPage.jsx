@@ -133,11 +133,11 @@ function HistoricalChart({ candles, chartType, height = 340 }) {
 
     const rootStyles = getComputedStyle(document.documentElement);
     const background =
-      rootStyles.getPropertyValue("--tx-bg-secondary").trim() || "#080D18";
+      rootStyles.getPropertyValue("--tx-bg-secondary").trim() || "#070B14";
     const textColor =
-      rootStyles.getPropertyValue("--tx-secondary").trim() || "#91A4BD";
+      rootStyles.getPropertyValue("--tx-secondary").trim() || "#9AADC5";
     const blue =
-      rootStyles.getPropertyValue("--tx-blue").trim() || "#527BFF";
+      rootStyles.getPropertyValue("--tx-blue").trim() || "#286BFF";
     const gridColor = "rgba(130, 150, 180, 0.13)";
 
     const chart = createChart(container, {
@@ -180,11 +180,11 @@ function HistoricalChart({ candles, chartType, height = 340 }) {
 
     if (chartType === "Candles") {
       const series = chart.addSeries(CandlestickSeries, {
-        upColor: "#20D99A",
+        upColor: "#20E6A1",
         downColor: "#FF647C",
-        borderUpColor: "#20D99A",
+        borderUpColor: "#20E6A1",
         borderDownColor: "#FF647C",
-        wickUpColor: "#20D99A",
+        wickUpColor: "#20E6A1",
         wickDownColor: "#FF647C",
       });
 
