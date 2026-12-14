@@ -1,4 +1,8 @@
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* =====================================================
    SPL TRADEX PRO — DUAL THEME FOUNDATION
    OBSIDIAN OCEAN + PEARL PLATINUM
@@ -74,11 +78,13 @@
 html,
 body,
 #root {
+  min-height: 100%;
   background-color: var(--tx-bg);
   color: var(--tx-text);
 }
 
 body {
+  margin: 0;
   transition:
     background-color 250ms ease,
     color 250ms ease;
