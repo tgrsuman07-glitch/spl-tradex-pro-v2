@@ -16,6 +16,8 @@ import {
   Wallet,
   Info,
   CheckCircle2,
+  AlertCircle,
+  X,
 } from "lucide-react";
 
 import SectionHeading from "../components/SectionHeading.jsx";
@@ -26,12 +28,14 @@ const currencies = [
     name: "Indian Rupee",
     symbol: "₹",
     icon: IndianRupee,
+    presets: [500, 1000, 2000, 5000],
   },
   {
     code: "USD",
     name: "US Dollar",
     symbol: "$",
     icon: CircleDollarSign,
+    presets: [10, 25, 50, 100],
   },
 ];
 
@@ -51,7 +55,8 @@ export default function AddMoneyPage() {
   const validAmount =
     amount.trim() !== "" &&
     Number.isFinite(numericAmount) &&
-    numericAmount > 0;
+    numericAmount > 0 &&
+    numericAmount <= 10000000;
 
   const formattedAmount = useMemo(() => {
     if (!validAmount) return "—";
@@ -66,6 +71,22 @@ export default function AddMoneyPage() {
     ).format(numericAmount);
   }, [currency, validAmount, numericAmount]);
 
+  function changeCurrency(nextCurrency) {
+    setCurrency(nextCurrency);
+    setAmount("");
+  }
+
+  function handleAmountChange(value) {
+    if (value === "") {
+      setAmount("");
+      return;
+    }
+
+    if (!/^\d*\.?\d{0,2}$/.test(value)) return;
+
+    setAmount(value);
+  }
+
   return (
     <div className="relative min-w-0 space-y-6 pb-10 sm:space-y-8">
       <div className="pointer-events-none absolute -right-28 top-32 -z-10 h-72 w-72 rounded-full bg-[var(--tx-blue)]/[0.07] blur-[100px]" />
@@ -79,14 +100,13 @@ export default function AddMoneyPage() {
         Back to Wallet
       </Link>
 
-      {/* Heading */}
       <SectionHeading
         eyebrow="Wallet Funding"
         title="Add Money"
         description="Choose your deposit currency and review the deposit details."
       />
 
-      {/* Hero */}
+      {/* Secure Deposit Hero */}
       <section className="relative isolate overflow-hidden rounded-[26px] border border-[var(--tx-success)]/20 bg-[var(--tx-card)] p-5 shadow-[var(--tx-shadow-card)] sm:rounded-[30px] sm:p-7">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,var(--tx-success)_0%,transparent_55%)] opacity-[0.12]" />
 
@@ -148,10 +168,7 @@ export default function AddMoneyPage() {
               <button
                 key={item.code}
                 type="button"
-                onClick={() => {
-                  setCurrency(item.code);
-                  setAmount("");
-                }}
+                onClick={() => changeCurrency(item.code)}
                 aria-pressed={selected}
                 className={`rounded-2xl border p-4 text-left transition duration-200 active:scale-[0.98] ${
                   selected
@@ -223,24 +240,72 @@ export default function AddMoneyPage() {
 
           <input
             id="deposit-amount"
-            type="number"
-            min="0"
-            step="0.01"
+            type="text"
             inputMode="decimal"
+            autoComplete="off"
             value={amount}
-            onChange={(event) => setAmount(event.target.value)}
+            onChange={(event) => handleAmountChange(event.target.value)}
             placeholder="0.00"
+            aria-describedby="deposit-amount-help"
             className="h-16 w-full min-w-0 bg-transparent px-3 text-xl font-bold text-[var(--tx-text)] outline-none placeholder:text-[var(--tx-muted)]"
           />
+
+          {amount && (
+            <button
+              type="button"
+              onClick={() => setAmount("")}
+              aria-label="Clear amount"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--tx-muted)] hover:bg-[var(--tx-border)]"
+            >
+              <X size={17} />
+            </button>
+          )}
         </div>
 
-        <div className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[var(--tx-muted)]">
+        <p
+          id="deposit-amount-help"
+          className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[var(--tx-muted)]"
+        >
           <Info size={14} className="mt-0.5 shrink-0" />
-          Enter a valid positive amount. Actual deposit limits will depend on the verified payment provider.
+          Enter a positive amount. Actual deposit limits will depend on the
+          verified payment provider.
+        </p>
+
+        {amount && !validAmount && (
+          <p className="mt-3 flex items-center gap-2 text-xs text-[var(--tx-danger)]">
+            <AlertCircle size={15} />
+            Please enter a valid amount.
+          </p>
+        )}
+
+        {/* Quick Amounts */}
+        <div className="mt-5">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[var(--tx-muted)]">
+            Quick Select
+          </p>
+
+          <div className="grid grid-cols-4 gap-2">
+            {selectedCurrency.presets.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setAmount(String(preset))}
+                aria-pressed={amount === String(preset)}
+                className={`min-h-10 rounded-xl border px-1 text-xs font-bold transition ${
+                  amount === String(preset)
+                    ? "border-[var(--tx-blue)] bg-[var(--tx-blue)]/10 text-[var(--tx-blue)]"
+                    : "border-[var(--tx-border)] bg-[var(--tx-bg-secondary)] text-[var(--tx-secondary)] hover:border-[var(--tx-blue)]/50"
+                }`}
+              >
+                {selectedCurrency.symbol}
+                {preset.toLocaleString(currency === "INR" ? "en-IN" : "en-US")}
+              </button>
+            ))}
+          </div>
         </div>
 
         {validAmount && (
-          <div className="mt-4 rounded-xl border border-[var(--tx-success)]/20 bg-[var(--tx-success)]/[0.06] p-3">
+          <div className="mt-5 rounded-xl border border-[var(--tx-success)]/20 bg-[var(--tx-success)]/[0.06] p-3">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--tx-success)]">
               Amount Preview
             </p>
@@ -391,7 +456,9 @@ export default function AddMoneyPage() {
         </div>
 
         <p className="mt-2 text-xs leading-6 text-[var(--tx-secondary)]">
-          Never share your payment credentials or OTP. Every wallet credit must be verified by the secure backend. Payment confirmation alone must not be trusted without provider-side verification.
+          Never share your payment credentials or OTP. Every wallet credit
+          must be verified by the secure backend. Payment confirmation alone
+          must not be trusted without provider-side verification.
         </p>
       </section>
 
