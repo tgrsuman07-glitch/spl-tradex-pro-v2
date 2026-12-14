@@ -25,9 +25,9 @@ export default function DashboardLayout() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
-        <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-tradex-electric/[0.09] blur-[130px]" />
+        <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-tradex-electric/[0.14] blur-[145px]" />
 
-        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-tradex-green/[0.055] blur-[130px]" />
+        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-tradex-green/[0.085] blur-[145px]" />
       </div>
 
       {/* Accessibility: Skip to Main Content */}
