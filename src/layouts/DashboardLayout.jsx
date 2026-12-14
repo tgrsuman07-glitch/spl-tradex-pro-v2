@@ -18,16 +18,16 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="relative isolate min-h-screen min-h-[100dvh] overflow-x-clip bg-tradex-background text-tradex-text">
+    <div className="tradex-app-shell relative isolate min-h-screen min-h-[100dvh] overflow-x-clip bg-tradex-background text-tradex-text">
 
       {/* Background Atmosphere */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
-        <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-tradex-blue/[0.07] blur-[120px]" />
+        <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-tradex-electric/[0.09] blur-[130px]" />
 
-        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-tradex-electric/[0.04] blur-[120px]" />
+        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-tradex-green/[0.055] blur-[130px]" />
       </div>
 
       {/* Accessibility: Skip to Main Content */}
