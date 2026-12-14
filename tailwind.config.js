@@ -53,16 +53,16 @@ export default {
       boxShadow: {
         premium: "var(--tx-shadow-card)",
 
-        glow: "0 0 25px rgba(40, 120, 240, 0.18)",
+        glow: "0 0 28px rgba(39, 191, 255, 0.22)",
 
         "green-glow":
-          "0 0 25px rgba(14, 170, 120, 0.18)",
+          "0 0 26px rgba(32, 230, 161, 0.22)",
 
         "blue-glow":
-          "0 0 25px rgba(40, 120, 240, 0.18)",
+          "0 0 28px rgba(39, 191, 255, 0.22)",
 
         "gold-glow":
-          "0 0 25px rgba(233, 166, 56, 0.16)",
+          "0 0 25px rgba(245, 189, 85, 0.16)",
 
         "card-premium":
           "var(--tx-shadow-card)",
