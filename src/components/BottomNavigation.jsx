@@ -3,46 +3,66 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  Home,
+  House,
   CandlestickChart,
   BriefcaseBusiness,
   Wallet,
   UserRound,
 } from "lucide-react";
 
-const navigation = [
-  { label: "Home", path: "/", icon: Home },
-  { label: "Markets", path: "/markets", icon: CandlestickChart },
-  { label: "Portfolio", path: "/portfolio", icon: BriefcaseBusiness },
-  { label: "Wallet", path: "/wallet", icon: Wallet },
-  { label: "Profile", path: "/profile", icon: UserRound },
+const navigationItems = [
+  {
+    label: "Home",
+    path: "/",
+    icon: House,
+    end: true,
+  },
+  {
+    label: "Markets",
+    path: "/markets",
+    icon: CandlestickChart,
+  },
+  {
+    label: "Portfolio",
+    path: "/portfolio",
+    icon: BriefcaseBusiness,
+  },
+  {
+    label: "Wallet",
+    path: "/wallet",
+    icon: Wallet,
+  },
+  {
+    label: "Profile",
+    path: "/profile",
+    icon: UserRound,
+  },
 ];
 
 export default function BottomNavigation() {
   return (
     <nav
-      aria-label="Main navigation"
-      className="fixed inset-x-0 bottom-0 z-[60] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+      aria-label="Main mobile navigation"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-tradex-border/80 bg-tradex-background/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-2xl lg:hidden"
     >
-      <div className="relative mx-auto flex w-full max-w-lg items-center justify-around gap-1 rounded-[24px] border border-tradex-border bg-tradex-surface/95 px-1.5 py-2 shadow-[0_-8px_35px_rgba(0,0,0,0.12)] backdrop-blur-2xl sm:rounded-[28px] sm:px-3">
-
-        {navigation.map((item) => {
+      <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
+        {navigationItems.map((item) => {
           const Icon = item.icon;
 
           return (
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === "/"}
+              end={item.end}
               aria-label={item.label}
-              className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-tradex-electric"
+              className="relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 outline-none transition-colors"
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
                     <motion.span
-                      layoutId="tradex-active-tab"
-                      className="absolute inset-0 rounded-2xl border border-tradex-electric/25 bg-tradex-blue/10 shadow-blue-glow"
+                      layoutId="tradex-mobile-nav-active"
+                      className="absolute inset-0 rounded-xl border border-tradex-electric/20 bg-tradex-blue/10"
                       transition={{
                         type: "spring",
                         stiffness: 380,
@@ -51,44 +71,40 @@ export default function BottomNavigation() {
                     />
                   )}
 
-                  <motion.span
-                    animate={{
-                      scale: isActive ? 1.08 : 1,
-                      y: isActive ? -1 : 0,
-                    }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 400,
-                      damping: 22,
-                    }}
-                    className={`relative z-10 flex h-7 w-9 items-center justify-center rounded-xl transition-colors duration-200 ${
+                  {isActive && (
+                    <motion.span
+                      layoutId="tradex-mobile-nav-indicator"
+                      className="absolute -top-2 h-[3px] w-7 rounded-full bg-tradex-electric shadow-blue-glow"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                    />
+                  )}
+
+                  <span
+                    className={`relative z-10 flex h-6 items-center justify-center transition-all duration-200 ${
                       isActive
-                        ? "text-tradex-electric"
+                        ? "scale-110 text-tradex-electric"
                         : "text-tradex-muted"
                     }`}
                   >
                     <Icon
                       size={21}
-                      strokeWidth={isActive ? 2.6 : 1.9}
+                      strokeWidth={isActive ? 2.5 : 1.8}
                     />
-                  </motion.span>
+                  </span>
 
                   <span
-                    className={`relative z-10 max-w-full truncate text-[10px] font-bold transition-colors duration-200 ${
+                    className={`relative z-10 max-w-full truncate text-[9px] font-bold tracking-wide sm:text-[10px] ${
                       isActive
-                        ? "text-tradex-text"
+                        ? "text-tradex-electric"
                         : "text-tradex-muted"
                     }`}
                   >
                     {item.label}
                   </span>
-
-                  {isActive && (
-                    <motion.span
-                      layoutId="tradex-active-indicator"
-                      className="absolute -bottom-0.5 h-0.5 w-5 rounded-full bg-tradex-electric shadow-blue-glow"
-                    />
-                  )}
                 </>
               )}
             </NavLink>
