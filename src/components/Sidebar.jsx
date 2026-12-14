@@ -88,16 +88,16 @@ function NavigationItem({ item, onClose }) {
           className="relative flex min-h-[49px] items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-3 transition-all duration-200"
           style={{
             borderColor: isActive
-              ? "color-mix(in srgb, var(--tx-electric) 35%, transparent)"
+              ? "rgba(24,200,255,.48)"
               : "transparent",
             background: isActive
-              ? "linear-gradient(100deg, color-mix(in srgb, var(--tx-blue) 16%, transparent), color-mix(in srgb, var(--tx-electric) 5%, transparent))"
+              ? "linear-gradient(100deg, rgba(36,123,255,.28), rgba(24,200,255,.10))"
               : "transparent",
             color: isActive
               ? "var(--tx-text)"
               : "var(--tx-secondary)",
             boxShadow: isActive
-              ? "0 5px 20px color-mix(in srgb, var(--tx-blue) 10%, transparent)"
+              ? "0 0 22px rgba(36,123,255,.18), inset 0 1px 0 rgba(255,255,255,.04)"
               : "none",
           }}
         >
