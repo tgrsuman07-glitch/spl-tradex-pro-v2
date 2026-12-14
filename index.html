@@ -3,39 +3,89 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta name="theme-color" content="#080D18" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta
+      name="theme-color"
+      content="#080D18"
+    />
+
     <meta
       name="description"
       content="SPL TradeX Pro - Professional Trading Platform"
     />
 
+    <meta
+      name="application-name"
+      content="SPL TradeX Pro"
+    />
+
+    <meta
+      name="apple-mobile-web-app-capable"
+      content="yes"
+    />
+
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+
     <title>SPL TradeX Pro | Professional Trading</title>
 
+    <!-- Theme Detection Before React Loads -->
     <script>
       (function () {
         try {
-          const savedTheme = localStorage.getItem("spl_tradex_pro_theme");
+          const STORAGE_KEY = "spl_tradex_pro_theme";
 
-          const theme =
-            savedTheme === "light" ? "light" : "dark";
+          const savedTheme = localStorage.getItem(STORAGE_KEY);
+
+          const systemPrefersLight =
+            window.matchMedia &&
+            window.matchMedia(
+              "(prefers-color-scheme: light)"
+            ).matches;
+
+          let theme = "dark";
+
+          if (savedTheme === "light") {
+            theme = "light";
+          } else if (savedTheme === "dark") {
+            theme = "dark";
+          } else if (savedTheme === "system") {
+            theme = systemPrefersLight
+              ? "light"
+              : "dark";
+          } else {
+            theme = "dark";
+          }
 
           document.documentElement.dataset.theme = theme;
+
           document.documentElement.style.colorScheme = theme;
 
           const themeColor =
-            theme === "light" ? "#F4F6FA" : "#080D18";
+            theme === "light"
+              ? "#F4F6FA"
+              : "#080D18";
 
-          const meta = document.querySelector(
+          const metaThemeColor = document.querySelector(
             'meta[name="theme-color"]'
           );
 
-          if (meta) {
-            meta.setAttribute("content", themeColor);
+          if (metaThemeColor) {
+            metaThemeColor.setAttribute(
+              "content",
+              themeColor
+            );
           }
         } catch (error) {
           document.documentElement.dataset.theme = "dark";
+          document.documentElement.style.colorScheme = "dark";
         }
       })();
     </script>
@@ -44,6 +94,9 @@
   <body>
     <div id="root"></div>
 
-    <script type="module" src="/src/main.jsx"></script>
+    <script
+      type="module"
+      src="/src/main.jsx"
+    ></script>
   </body>
 </html>
