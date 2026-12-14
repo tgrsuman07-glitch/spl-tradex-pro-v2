@@ -16,10 +16,10 @@ const actionBase = "group relative flex min-h-[82px] min-w-0 items-center gap-3 
 
 function MetricCard({ label, value, note, icon: Icon, tone, delay }) {
   const tones = {
-    blue: "border-sky-400/20 from-sky-500/15 to-blue-600/[0.04] text-sky-300 shadow-[0_8px_30px_rgba(14,165,233,.08)]",
-    green: "border-emerald-400/20 from-emerald-500/15 to-green-600/[0.04] text-emerald-300 shadow-[0_8px_30px_rgba(16,185,129,.08)]",
-    violet: "border-violet-400/20 from-violet-500/15 to-purple-600/[0.04] text-violet-300 shadow-[0_8px_30px_rgba(139,92,246,.08)]",
-    gold: "border-amber-400/20 from-amber-500/15 to-orange-600/[0.04] text-amber-300 shadow-[0_8px_30px_rgba(245,158,11,.08)]",
+    blue: "border-blue-400/70 from-[#1768F5] via-[#123A91] to-[#071A42] text-sky-100 shadow-[0_0_30px_rgba(36,123,255,.32)]",
+    green: "border-emerald-300/70 from-[#00D98D] via-[#087A58] to-[#062B24] text-emerald-50 shadow-[0_0_30px_rgba(0,240,160,.28)]",
+    violet: "border-violet-400/70 from-[#8D35F2] via-[#4A1A9A] to-[#1B0D42] text-violet-100 shadow-[0_0_30px_rgba(166,77,255,.30)]",
+    gold: "border-amber-300/70 from-[#E5A12C] via-[#875316] to-[#2B1A08] text-amber-100 shadow-[0_0_30px_rgba(255,194,71,.26)]",
   };
   return (
     <motion.div
@@ -45,10 +45,10 @@ function MetricCard({ label, value, note, icon: Icon, tone, delay }) {
 
 function ActionLink({ to, icon: Icon, label, detail, tone = "blue" }) {
   const styles = {
-    green: "border-emerald-400/30 bg-emerald-400 text-[#04150F] shadow-[0_8px_25px_rgba(16,185,129,.16)]",
-    blue: "border-sky-400/25 bg-sky-500/10 text-sky-200 hover:bg-sky-500/15",
-    violet: "border-violet-400/25 bg-violet-500/10 text-violet-200 hover:bg-violet-500/15",
-    gold: "border-amber-400/25 bg-amber-500/10 text-amber-200 hover:bg-amber-500/15",
+    green: "border-emerald-300/70 bg-gradient-to-br from-[#00F0A0] to-[#00B978] text-[#031B13] shadow-[0_0_26px_rgba(0,240,160,.32)]",
+    blue: "border-blue-300/60 bg-gradient-to-br from-[#1268E8] to-[#103B92] text-white shadow-[0_0_24px_rgba(36,123,255,.24)]",
+    violet: "border-violet-300/60 bg-gradient-to-br from-[#772BDF] to-[#35116F] text-white shadow-[0_0_24px_rgba(166,77,255,.24)]",
+    gold: "border-amber-300/60 bg-gradient-to-br from-[#A96B17] to-[#49300D] text-amber-50 shadow-[0_0_24px_rgba(255,194,71,.20)]",
   };
   return (
     <Link to={to} className={`${actionBase} ${styles[tone]}`}>
@@ -112,23 +112,23 @@ export default function OrdersPage() {
       </section>
 
       {/* Hero banner */}
-      <section className="relative isolate overflow-hidden rounded-[26px] border border-sky-400/25 bg-[radial-gradient(ellipse_at_85%_55%,rgba(14,165,233,.2),transparent_42%),linear-gradient(115deg,#07162D,#0B1B37_58%,#071326)] p-5 shadow-[0_18px_55px_rgba(0,0,0,.32)] sm:p-7">
+      <section className="relative isolate overflow-hidden rounded-[26px] border border-sky-300/55 bg-[radial-gradient(ellipse_at_82%_58%,rgba(0,240,160,.24),transparent_38%),radial-gradient(ellipse_at_50%_0%,rgba(36,123,255,.32),transparent_48%),linear-gradient(115deg,#061A42,#0A2C68_55%,#061A31)] p-5 shadow-[0_18px_55px_rgba(0,0,0,.32)] sm:p-7">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-sky-300/10" />
         <div className="pointer-events-none absolute -right-8 -top-12 h-48 w-48 rounded-full border border-blue-300/10" />
         <div className="relative flex min-w-0 items-center justify-between gap-3">
           <div className="min-w-0 max-w-[680px]">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[9px] font-extrabold text-emerald-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/15 px-3 py-1.5 text-[10px] font-extrabold text-emerald-200 shadow-[0_0_18px_rgba(0,240,160,.18)]">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#20E6A1]" />
               YOUR TRADING JOURNEY
             </span>
-            <h1 className="mt-4 text-[26px] font-black leading-tight tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-4 text-[29px] font-black leading-tight tracking-tight text-white drop-shadow-[0_3px_18px_rgba(24,200,255,.20)] sm:text-4xl">
               Manage Your <span className="text-emerald-300">Orders</span>
             </h1>
             <p className="mt-2 max-w-lg text-xs leading-5 text-slate-300 sm:text-sm sm:leading-6">
               Track, monitor and review your buy and sell activity with a clear view of verified order details.
             </p>
           </div>
-          <div className="hidden h-28 w-28 shrink-0 items-center justify-center rounded-[28px] border border-sky-300/20 bg-sky-400/10 text-sky-300 shadow-[0_0_35px_rgba(14,165,233,.14)] sm:flex">
+          <div className="hidden h-28 w-28 shrink-0 items-center justify-center rounded-[28px] border border-sky-300/50 bg-gradient-to-br from-sky-400/25 to-blue-600/20 text-sky-100 shadow-[0_0_40px_rgba(24,200,255,.30)] sm:flex">
             <CandlestickChart size={58} strokeWidth={1.35} />
           </div>
         </div>
@@ -143,7 +143,7 @@ export default function OrdersPage() {
       <section className={`${panel} p-4 sm:p-5`}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Fast access</p>
+            <p className="text-[10px] font-black uppercase tracking-[.2em] text-amber-300">Fast access</p>
             <h2 className="mt-1 text-base font-extrabold text-white sm:text-lg">Quick Actions</h2>
           </div>
           <Sparkles size={19} className="text-amber-300" />
@@ -167,7 +167,7 @@ export default function OrdersPage() {
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-sky-400/25 bg-sky-500/10 text-sky-300"><ClipboardList size={22} /></span>
               <div>
-                <p className="text-[9px] font-black uppercase tracking-[.18em] text-sky-300">Transaction records</p>
+                <p className="text-[10px] font-black uppercase tracking-[.18em] text-sky-300">Transaction records</p>
                 <h2 className="mt-1 text-lg font-extrabold text-white">Order History</h2>
                 <p className="mt-0.5 text-[10px] text-slate-400">Your verified trading activity</p>
               </div>
