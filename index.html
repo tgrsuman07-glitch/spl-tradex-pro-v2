@@ -11,7 +11,7 @@
 
     <meta
       name="theme-color"
-      content="#080D18"
+      content="#070B14"
     />
 
     <meta
@@ -36,57 +36,11 @@
 
     <title>SPL TradeX Pro | Professional Trading</title>
 
-    <!-- Theme Detection Before React Loads -->
+    <!-- Permanent SPL TradeX Pro midnight theme -->
     <script>
       (function () {
-        try {
-          const STORAGE_KEY = "spl_tradex_pro_theme";
-
-          const savedTheme = localStorage.getItem(STORAGE_KEY);
-
-          const systemPrefersLight =
-            window.matchMedia &&
-            window.matchMedia(
-              "(prefers-color-scheme: light)"
-            ).matches;
-
-          let theme = "dark";
-
-          if (savedTheme === "light") {
-            theme = "light";
-          } else if (savedTheme === "dark") {
-            theme = "dark";
-          } else if (savedTheme === "system") {
-            theme = systemPrefersLight
-              ? "light"
-              : "dark";
-          } else {
-            theme = "dark";
-          }
-
-          document.documentElement.dataset.theme = theme;
-
-          document.documentElement.style.colorScheme = theme;
-
-          const themeColor =
-            theme === "light"
-              ? "#F4F6FA"
-              : "#080D18";
-
-          const metaThemeColor = document.querySelector(
-            'meta[name="theme-color"]'
-          );
-
-          if (metaThemeColor) {
-            metaThemeColor.setAttribute(
-              "content",
-              themeColor
-            );
-          }
-        } catch (error) {
-          document.documentElement.dataset.theme = "dark";
-          document.documentElement.style.colorScheme = "dark";
-        }
+        document.documentElement.dataset.theme = "dark";
+        document.documentElement.style.colorScheme = "dark";
       })();
     </script>
   </head>
