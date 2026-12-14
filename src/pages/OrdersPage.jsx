@@ -1,523 +1,238 @@
-
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ClipboardList,
-  ArrowUpRight,
-  ArrowDownRight,
-  Clock3,
-  ShieldCheck,
-  Search,
-  Activity,
-  CandlestickChart,
-  Wallet,
-  History,
-  Filter,
-  LockKeyhole,
-  RefreshCw,
+  ClipboardList, ArrowUpRight, ArrowDownRight, Clock3, ShieldCheck,
+  Search, Activity, CandlestickChart, Wallet, History, LockKeyhole,
+  RefreshCw, TrendingUp, ArrowDownToLine, ArrowUpFromLine, Headphones,
+  CheckCircle2, CircleAlert, Sparkles, CalendarDays,
 } from "lucide-react";
 
-import SectionHeading from "../components/SectionHeading.jsx";
+const filters = ["All Orders", "Buy", "Sell", "Pending", "Executed"];
 
-const filters = [
-  "All Orders",
-  "Buy",
-  "Sell",
-  "Pending",
-  "Executed",
-];
+const panel = "min-w-0 rounded-[22px] border border-white/[0.09] bg-[linear-gradient(145deg,rgba(17,35,58,.96),rgba(8,18,33,.98))] shadow-[0_18px_48px_rgba(0,0,0,.28)]";
 
-const panelClass =
-  "min-w-0 rounded-2xl border border-tradex-border bg-tradex-card shadow-premium sm:rounded-3xl";
+const actionBase = "group relative flex min-h-[82px] min-w-0 items-center gap-3 overflow-hidden rounded-2xl border px-3 py-3 transition duration-200 active:scale-[.98]";
+
+function MetricCard({ label, value, note, icon: Icon, tone, delay }) {
+  const tones = {
+    blue: "border-sky-400/20 from-sky-500/15 to-blue-600/[0.04] text-sky-300 shadow-[0_8px_30px_rgba(14,165,233,.08)]",
+    green: "border-emerald-400/20 from-emerald-500/15 to-green-600/[0.04] text-emerald-300 shadow-[0_8px_30px_rgba(16,185,129,.08)]",
+    violet: "border-violet-400/20 from-violet-500/15 to-purple-600/[0.04] text-violet-300 shadow-[0_8px_30px_rgba(139,92,246,.08)]",
+    gold: "border-amber-400/20 from-amber-500/15 to-orange-600/[0.04] text-amber-300 shadow-[0_8px_30px_rgba(245,158,11,.08)]",
+  };
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay, duration: .35 }}
+      className={`relative min-w-0 overflow-hidden rounded-[20px] border bg-gradient-to-br p-4 ${tones[tone]}`}
+    >
+      <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-current opacity-[.07] blur-2xl" />
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold text-slate-300">{label}</p>
+          <p className="mt-3 text-xl font-black tracking-tight text-white sm:text-2xl">{value}</p>
+          <p className="mt-1 text-[9px] leading-4 text-slate-400">{note}</p>
+        </div>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-current/20 bg-current/10">
+          <Icon size={21} />
+        </span>
+      </div>
+    </motion.div>
+  );
+}
+
+function ActionLink({ to, icon: Icon, label, detail, tone = "blue" }) {
+  const styles = {
+    green: "border-emerald-400/30 bg-emerald-400 text-[#04150F] shadow-[0_8px_25px_rgba(16,185,129,.16)]",
+    blue: "border-sky-400/25 bg-sky-500/10 text-sky-200 hover:bg-sky-500/15",
+    violet: "border-violet-400/25 bg-violet-500/10 text-violet-200 hover:bg-violet-500/15",
+    gold: "border-amber-400/25 bg-amber-500/10 text-amber-200 hover:bg-amber-500/15",
+  };
+  return (
+    <Link to={to} className={`${actionBase} ${styles[tone]}`}>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-current/20 bg-black/10">
+        <Icon size={21} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-xs font-extrabold">{label}</span>
+        <span className="mt-1 block truncate text-[9px] opacity-70">{detail}</span>
+      </span>
+      <ArrowUpRight size={16} className="shrink-0 opacity-70 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
 
 export default function OrdersPage() {
   const [activeFilter, setActiveFilter] = useState("All Orders");
   const [search, setSearch] = useState("");
 
-  // Verified broker order records will be connected later.
+  // Real order history is intentionally not fabricated. Connect an authorized
+  // broker feed and verified backend order source before showing live figures.
   const orders = [];
 
   const filteredOrders = useMemo(() => {
+    const query = search.trim().toLowerCase();
     return orders.filter((order) => {
-      const query = search.trim().toLowerCase();
-
-      const matchesSearch =
-        `${order.symbol} ${order.type} ${order.status}`
-          .toLowerCase()
-          .includes(query);
-
+      const matchesSearch = `${order.symbol} ${order.type} ${order.status}`.toLowerCase().includes(query);
       const matchesFilter =
         activeFilter === "All Orders" ||
         (activeFilter === "Buy" && order.type === "Buy") ||
         (activeFilter === "Sell" && order.type === "Sell") ||
         (activeFilter === "Pending" && order.status === "Pending") ||
         (activeFilter === "Executed" && order.status === "Executed");
-
       return matchesSearch && matchesFilter;
     });
   }, [orders, activeFilter, search]);
 
-  const statistics = [
-    {
-      label: "Total Orders",
-      value: "Not available",
-      description: "Verified records required",
-      icon: ClipboardList,
-      color: "text-tradex-electric",
-    },
-    {
-      label: "Pending Orders",
-      value: "Not available",
-      description: "Broker status required",
-      icon: Clock3,
-      color: "text-tradex-warning",
-    },
-    {
-      label: "Executed Orders",
-      value: "Not available",
-      description: "Execution records required",
-      icon: ShieldCheck,
-      color: "text-tradex-success",
-    },
-    {
-      label: "Cancelled Orders",
-      value: "Not available",
-      description: "Order history required",
-      icon: History,
-      color: "text-tradex-danger",
-    },
+  const stats = [
+    { label: "Total Orders", value: "—", note: "Verified order records", icon: ClipboardList, tone: "blue" },
+    { label: "Successful Orders", value: "—", note: "Broker execution data", icon: CheckCircle2, tone: "green" },
+    { label: "Pending Orders", value: "—", note: "Live broker status", icon: Clock3, tone: "violet" },
+    { label: "Cancelled Orders", value: "—", note: "Verified order history", icon: CircleAlert, tone: "gold" },
   ];
 
   return (
-    <div className="min-w-0 space-y-7 pb-10 sm:space-y-9">
-
-      <SectionHeading
-        eyebrow="Trading command center"
-        title="My Orders"
-        description="Monitor your buy and sell orders, execution status and trading activity."
-        action={
-          <Link
-            to="/markets"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-tradex-electric/25 bg-tradex-blue/10 px-4 py-3 text-xs font-bold text-tradex-electric transition hover:bg-tradex-blue/20"
-          >
-            <CandlestickChart size={17} />
-            Explore Markets
-          </Link>
-        }
-      />
-
-      {/* Main Order Terminal */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-tradex-electric/25 bg-gradient-to-br from-tradex-card via-tradex-elevated to-tradex-background p-5 shadow-premium sm:p-7">
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-tradex-blue/15 blur-3xl"
-        />
-
-        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-
+    <div className="mx-auto min-w-0 max-w-[1180px] space-y-5 pb-8 sm:space-y-7">
+      {/* Page identity */}
+      <section className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-sky-400/30 bg-gradient-to-br from-sky-500/20 to-blue-600/10 text-sky-300 shadow-[0_0_24px_rgba(39,191,255,.12)]">
+            <TrendingUp size={23} />
+          </div>
           <div className="min-w-0">
-
-            <div className="flex items-center gap-2 text-tradex-electric">
-              <Activity size={19} />
-
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] sm:text-xs">
-                Order management terminal
-              </span>
-            </div>
-
-            <h2 className="mt-4 text-2xl font-black tracking-tight text-tradex-text sm:text-3xl">
-              Trading Activity
-            </h2>
-
-            <p className="mt-3 max-w-xl text-xs leading-6 text-tradex-secondary sm:text-sm">
-              View and manage your verified trading records
-              after secure authorized broker integration.
-            </p>
-
+            <p className="text-[10px] font-black uppercase tracking-[.2em] text-sky-300">SPL TradeX Pro</p>
+            <p className="mt-0.5 truncate text-xs text-slate-400">Trading workspace · Order management</p>
           </div>
-
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center self-start rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric sm:h-20 sm:w-20 sm:self-auto">
-            <ClipboardList size={34} />
-          </div>
-
         </div>
-
-        <div className="relative mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-
-          <div className="rounded-2xl border border-tradex-warning/20 bg-tradex-warning/5 p-4">
-
-            <div className="flex items-center gap-3">
-
-              <Clock3
-                size={20}
-                className="text-tradex-warning"
-              />
-
-              <div>
-                <p className="text-xs font-bold text-tradex-text">
-                  Broker connection pending
-                </p>
-
-                <p className="mt-1 text-[10px] text-tradex-secondary">
-                  Real order execution is not enabled.
-                </p>
-              </div>
-
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-tradex-border bg-tradex-background/50 p-4">
-
-            <div className="flex items-center gap-3">
-
-              <LockKeyhole
-                size={20}
-                className="text-tradex-success"
-              />
-
-              <div>
-                <p className="text-xs font-bold text-tradex-text">
-                  Secure order records
-                </p>
-
-                <p className="mt-1 text-[10px] text-tradex-secondary">
-                  Verified backend records only.
-                </p>
-              </div>
-
-            </div>
-          </div>
-
-        </div>
+        <Link to="/notifications" aria-label="Notifications" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[.04] text-slate-300">
+          <Activity size={18} />
+        </Link>
       </section>
 
-      {/* Order Statistics */}
-      <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-
-        {statistics.map((item, index) => {
-          const Icon = item.icon;
-
-          return (
-            <motion.div
-              key={item.label}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-              className={`${panelClass} p-4 sm:p-5`}
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-tradex-border bg-tradex-elevated">
-                <Icon
-                  size={21}
-                  className={item.color}
-                />
-              </div>
-
-              <p className="mt-4 text-xs font-semibold text-tradex-secondary">
-                {item.label}
-              </p>
-
-              <h3 className="mt-2 break-words text-lg font-black text-tradex-text sm:text-xl">
-                {item.value}
-              </h3>
-
-              <p className="mt-2 text-[10px] text-tradex-muted">
-                {item.description}
-              </p>
-            </motion.div>
-          );
-        })}
-
-      </section>
-
-      {/* Order History */}
-      <section className={`${panelClass} min-w-0 overflow-hidden`}>
-
-        <div className="border-b border-tradex-border p-4 sm:p-6">
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tradex-electric">
-                Transaction records
-              </p>
-
-              <h2 className="mt-1 text-xl font-extrabold text-tradex-text">
-                Order History
-              </h2>
-
-              <p className="mt-1 text-xs text-tradex-secondary">
-                Your verified trading activity.
-              </p>
-            </div>
-
-            <span className="rounded-full border border-tradex-warning/20 bg-tradex-warning/10 px-3 py-2 text-[10px] font-bold text-tradex-warning">
-              Connection pending
+      {/* Hero banner */}
+      <section className="relative isolate overflow-hidden rounded-[26px] border border-sky-400/25 bg-[radial-gradient(ellipse_at_85%_55%,rgba(14,165,233,.2),transparent_42%),linear-gradient(115deg,#07162D,#0B1B37_58%,#071326)] p-5 shadow-[0_18px_55px_rgba(0,0,0,.32)] sm:p-7">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-sky-300/10" />
+        <div className="pointer-events-none absolute -right-8 -top-12 h-48 w-48 rounded-full border border-blue-300/10" />
+        <div className="relative flex min-w-0 items-center justify-between gap-3">
+          <div className="min-w-0 max-w-[680px]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[9px] font-extrabold text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#20E6A1]" />
+              YOUR TRADING JOURNEY
             </span>
-
-          </div>
-
-          {/* Search */}
-          <div className="relative mt-5">
-
-            <Search
-              size={17}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-tradex-muted"
-            />
-
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search order or instrument..."
-              aria-label="Search orders"
-              className="h-12 w-full rounded-xl border border-tradex-border bg-tradex-elevated pl-11 pr-4 text-sm text-tradex-text outline-none placeholder:text-tradex-muted transition focus:border-tradex-electric focus:ring-2 focus:ring-tradex-electric/15"
-            />
-
-          </div>
-
-          {/* Filters */}
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-
-            {filters.map((filter) => {
-              const isActive = activeFilter === filter;
-
-              return (
-                <button
-                  key={filter}
-                  type="button"
-                  onClick={() => setActiveFilter(filter)}
-                  aria-pressed={isActive}
-                  className={`min-h-10 shrink-0 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
-                    isActive
-                      ? "border-tradex-electric/30 bg-tradex-blue/10 text-tradex-electric"
-                      : "border-tradex-border bg-tradex-elevated text-tradex-secondary hover:border-tradex-electric/40"
-                  }`}
-                >
-                  {filter}
-                </button>
-              );
-            })}
-
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="p-4 sm:p-6">
-
-          <div className="overflow-hidden rounded-2xl border border-tradex-border">
-
-            <div className="hidden grid-cols-5 gap-3 border-b border-tradex-border bg-tradex-elevated px-4 py-4 text-[10px] font-bold uppercase tracking-wider text-tradex-muted md:grid">
-              <span>Order Type</span>
-              <span>Instrument</span>
-              <span>Quantity</span>
-              <span>Order Value</span>
-              <span>Status</span>
-            </div>
-
-            {filteredOrders.length > 0 ? (
-
-              <div className="divide-y divide-tradex-border">
-
-                {filteredOrders.map((order) => {
-                  const isBuy = order.type === "Buy";
-
-                  return (
-                    <div
-                      key={order.id}
-                      className="grid grid-cols-1 gap-3 bg-tradex-card p-4 transition hover:bg-tradex-elevated/50 sm:grid-cols-2 md:grid-cols-5 md:items-center"
-                    >
-
-                      <div className="flex items-center gap-2">
-                        {isBuy ? (
-                          <ArrowUpRight
-                            size={17}
-                            className="text-tradex-success"
-                          />
-                        ) : (
-                          <ArrowDownRight
-                            size={17}
-                            className="text-tradex-danger"
-                          />
-                        )}
-
-                        <span className="text-xs font-bold text-tradex-text">
-                          {order.type}
-                        </span>
-                      </div>
-
-                      <span className="text-xs font-semibold text-tradex-secondary">
-                        {order.symbol}
-                      </span>
-
-                      <span className="text-xs text-tradex-secondary">
-                        {order.quantity}
-                      </span>
-
-                      <span className="text-xs text-tradex-secondary">
-                        {order.value}
-                      </span>
-
-                      <span className="w-fit rounded-full border border-tradex-success/20 bg-tradex-success/10 px-3 py-1.5 text-[10px] font-bold text-tradex-success">
-                        {order.status}
-                      </span>
-
-                    </div>
-                  );
-                })}
-
-              </div>
-
-            ) : (
-
-              <div className="flex min-h-[260px] flex-col items-center justify-center px-5 py-12 text-center">
-
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-tradex-electric/20 bg-tradex-blue/10 text-tradex-electric">
-                  <ClipboardList size={31} />
-                </div>
-
-                <h3 className="mt-5 font-extrabold text-tradex-text">
-                  No order records available
-                </h3>
-
-                <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-tradex-secondary">
-                  {search || activeFilter !== "All Orders"
-                    ? "No orders match your current search or filter."
-                    : "Verified orders will appear here after secure broker integration."}
-                </p>
-
-                {(search || activeFilter !== "All Orders") && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearch("");
-                      setActiveFilter("All Orders");
-                    }}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl border border-tradex-electric/25 bg-tradex-blue/10 px-4 py-2.5 text-xs font-bold text-tradex-electric"
-                  >
-                    <RefreshCw size={14} />
-                    Clear filters
-                  </button>
-                )}
-
-              </div>
-
-            )}
-
-          </div>
-        </div>
-      </section>
-
-      {/* Buy and Sell */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
-        <div className={`${panelClass} p-5`}>
-
-          <div className="flex items-center gap-3">
-
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-tradex-success/20 bg-tradex-success/10 text-tradex-success">
-              <ArrowUpRight size={22} />
-            </div>
-
-            <h3 className="font-extrabold text-tradex-text">
-              Buy Orders
-            </h3>
-
-          </div>
-
-          <p className="mt-4 text-xs leading-6 text-tradex-secondary">
-            Buy order details, quantity, order value and execution
-            status will appear after authorized broker connection.
-          </p>
-
-        </div>
-
-        <div className={`${panelClass} p-5`}>
-
-          <div className="flex items-center gap-3">
-
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-tradex-danger/20 bg-tradex-danger/10 text-tradex-danger">
-              <ArrowDownRight size={22} />
-            </div>
-
-            <h3 className="font-extrabold text-tradex-text">
-              Sell Orders
-            </h3>
-
-          </div>
-
-          <p className="mt-4 text-xs leading-6 text-tradex-secondary">
-            Sell order details, quantity, order value and execution
-            status will appear after authorized broker connection.
-          </p>
-
-        </div>
-
-      </section>
-
-      {/* Quick Actions */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
-        <Link
-          to="/markets"
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-tradex-green/30 bg-tradex-green px-4 py-3 text-xs font-bold text-[#03110A] shadow-green-glow transition hover:brightness-110"
-        >
-          <CandlestickChart size={17} />
-          Explore Markets
-          <ArrowUpRight size={16} />
-        </Link>
-
-        <Link
-          to="/wallet"
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-tradex-electric/25 bg-tradex-blue/10 px-4 py-3 text-xs font-bold text-tradex-electric transition hover:bg-tradex-blue/20"
-        >
-          <Wallet size={17} />
-          Open Wallet
-          <ArrowUpRight size={16} />
-        </Link>
-
-      </section>
-
-      {/* Security */}
-      <section className={`${panelClass} p-4 sm:p-5`}>
-
-        <div className="flex items-center gap-3">
-
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-tradex-success/20 bg-tradex-success/10 text-tradex-success">
-            <ShieldCheck size={22} />
-          </div>
-
-          <div>
-            <h3 className="font-extrabold text-tradex-text">
-              Order Execution Security
-            </h3>
-
-            <p className="mt-1 text-[10px] text-tradex-success">
-              Secure execution policy
+            <h1 className="mt-4 text-[26px] font-black leading-tight tracking-tight text-white sm:text-4xl">
+              Manage Your <span className="text-emerald-300">Orders</span>
+            </h1>
+            <p className="mt-2 max-w-lg text-xs leading-5 text-slate-300 sm:text-sm sm:leading-6">
+              Track, monitor and review your buy and sell activity with a clear view of verified order details.
             </p>
           </div>
-
-          <LockKeyhole
-            size={18}
-            className="ml-auto text-tradex-muted"
-          />
-
+          <div className="hidden h-28 w-28 shrink-0 items-center justify-center rounded-[28px] border border-sky-300/20 bg-sky-400/10 text-sky-300 shadow-[0_0_35px_rgba(14,165,233,.14)] sm:flex">
+            <CandlestickChart size={58} strokeWidth={1.35} />
+          </div>
         </div>
-
-        <p className="mt-4 text-xs leading-6 text-tradex-secondary sm:text-sm">
-          Every real order must be validated and executed through
-          a legally authorized broker. Order status and transaction
-          records must be verified by the secure backend.
-          This interface does not currently place real trades.
-        </p>
-
       </section>
 
-      <p className="text-center text-[10px] text-tradex-muted">
-        SPL TradeX Pro · Authorized broker integration pending.
-      </p>
+      {/* Metrics */}
+      <section className="grid grid-cols-2 gap-3 sm:gap-4">
+        {stats.map((item, index) => <MetricCard key={item.label} {...item} delay={index * .05} />)}
+      </section>
 
+      {/* Quick actions */}
+      <section className={`${panel} p-4 sm:p-5`}>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Fast access</p>
+            <h2 className="mt-1 text-base font-extrabold text-white sm:text-lg">Quick Actions</h2>
+          </div>
+          <Sparkles size={19} className="text-amber-300" />
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <ActionLink to="/markets" icon={CandlestickChart} label="Explore Markets" detail="Find an instrument" tone="green" />
+          <ActionLink to="/wallet/add-money" icon={ArrowDownToLine} label="Deposit" detail="Add funds to wallet" tone="blue" />
+          <ActionLink to="/wallet/withdraw" icon={ArrowUpFromLine} label="Withdraw" detail="Withdrawal options" tone="violet" />
+          <a href="#order-history" className={`${actionBase} border-amber-400/25 bg-amber-500/10 text-amber-200 hover:bg-amber-500/15`}>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-current/20 bg-black/10"><History size={21} /></span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-xs font-extrabold">Order History</span><span className="mt-1 block truncate text-[9px] opacity-70">Review your activity</span></span>
+            <ArrowUpRight size={16} />
+          </a>
+        </div>
+      </section>
+
+      {/* Order history */}
+      <section id="order-history" className={`${panel} scroll-mt-24 overflow-hidden`}>
+        <div className="border-b border-white/[.08] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-sky-400/25 bg-sky-500/10 text-sky-300"><ClipboardList size={22} /></span>
+              <div>
+                <p className="text-[9px] font-black uppercase tracking-[.18em] text-sky-300">Transaction records</p>
+                <h2 className="mt-1 text-lg font-extrabold text-white">Order History</h2>
+                <p className="mt-0.5 text-[10px] text-slate-400">Your verified trading activity</p>
+              </div>
+            </div>
+            <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-[9px] font-bold text-amber-300">Broker connection pending</span>
+          </div>
+          <div className="relative mt-5">
+            <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} type="search" placeholder="Search order or instrument..." aria-label="Search orders" className="h-12 w-full rounded-xl border border-white/10 bg-[#071426]/80 pl-11 pr-4 text-xs text-white outline-none placeholder:text-slate-500 focus:border-sky-400/50 focus:ring-2 focus:ring-sky-400/10" />
+          </div>
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+            {filters.map((filter) => {
+              const active = activeFilter === filter;
+              return <button key={filter} type="button" aria-pressed={active} onClick={() => setActiveFilter(filter)} className={`min-h-9 shrink-0 rounded-xl border px-3.5 text-[10px] font-bold transition ${active ? "border-sky-300/50 bg-sky-500/15 text-sky-200 shadow-[0_0_18px_rgba(14,165,233,.1)]" : "border-white/[.08] bg-white/[.03] text-slate-400 hover:border-sky-300/30"}`}>{filter}</button>;
+            })}
+          </div>
+        </div>
+
+        <div className="p-3 sm:p-5">
+          <div className="overflow-hidden rounded-2xl border border-white/[.07] bg-[#071426]/55">
+            <div className="hidden grid-cols-5 gap-3 border-b border-white/[.07] bg-white/[.025] px-4 py-3 text-[9px] font-bold uppercase tracking-wider text-slate-500 md:grid">
+              <span>Order Type</span><span>Instrument</span><span>Quantity</span><span>Order Value</span><span>Status</span>
+            </div>
+            {filteredOrders.length ? (
+              <div className="divide-y divide-white/[.07]">
+                {filteredOrders.map((order) => {
+                  const buy = order.type === "Buy";
+                  return <div key={order.id} className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-5 md:items-center">
+                    <span className={`flex items-center gap-2 text-xs font-bold ${buy ? "text-emerald-300" : "text-rose-300"}`}>{buy ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />}{order.type}</span>
+                    <span className="text-xs font-semibold text-white">{order.symbol}</span>
+                    <span className="text-xs text-slate-300">{order.quantity}</span>
+                    <span className="text-xs text-slate-300">{order.value}</span>
+                    <span className="w-fit rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[9px] font-bold text-emerald-300">{order.status}</span>
+                  </div>;
+                })}
+              </div>
+            ) : (
+              <div className="flex min-h-[250px] flex-col items-center justify-center px-5 py-10 text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-sky-300/25 bg-sky-400/10 text-sky-300 shadow-[0_0_28px_rgba(14,165,233,.1)]"><ClipboardList size={30} /></span>
+                <h3 className="mt-5 text-sm font-extrabold text-white">{search || activeFilter !== "All Orders" ? "No matching orders" : "Your order history will appear here"}</h3>
+                <p className="mt-2 max-w-sm text-[10px] leading-5 text-slate-400">
+                  {search || activeFilter !== "All Orders" ? "Try another search or clear the selected filter." : "No verified broker orders are available yet. We will show real records here after an authorized broker connection is configured."}
+                </p>
+                {(search || activeFilter !== "All Orders") && <button type="button" onClick={() => { setSearch(""); setActiveFilter("All Orders"); }} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-sky-300/25 bg-sky-500/10 px-4 py-2.5 text-[10px] font-bold text-sky-200"><RefreshCw size={13} />Clear filters</button>}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Trust and support */}
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className={`${panel} flex items-center gap-3 p-4`}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-400/10 text-emerald-300"><ShieldCheck size={23} /></span>
+          <div className="min-w-0"><h3 className="text-xs font-extrabold text-emerald-300">Secure & Reliable</h3><p className="mt-1 text-[10px] leading-4 text-slate-400">Verified backend records. No fabricated trades.</p></div>
+          <LockKeyhole size={17} className="ml-auto shrink-0 text-slate-500" />
+        </div>
+        <Link to="/profile" className={`${panel} flex items-center gap-3 p-4 transition hover:border-sky-300/30`}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-400/10 text-sky-300"><Headphones size={23} /></span>
+          <div className="min-w-0 flex-1"><h3 className="text-xs font-extrabold text-sky-200">Need Help?</h3><p className="mt-1 text-[10px] leading-4 text-slate-400">Visit your account and support options.</p></div>
+          <ArrowUpRight size={17} className="text-sky-300" />
+        </Link>
+      </section>
+
+      <p className="flex items-center justify-center gap-2 text-center text-[9px] text-slate-500"><CalendarDays size={12} /> SPL TradeX Pro · Authorized broker integration pending</p>
     </div>
   );
 }
