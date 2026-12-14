@@ -14,7 +14,6 @@ import {
   UserRound,
   Settings,
   X,
-  TrendingUp,
   ShieldCheck,
   Handshake,
   ArrowUpRight,
