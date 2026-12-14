@@ -1,109 +1,27 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
-import {
-  Bell,
-  Menu,
-  Search,
-  CircleUserRound,
-  TrendingUp
-} from "lucide-react";
+import { Bell, Menu, Search, CircleUserRound, TrendingUp } from "lucide-react";
 
 export default function Topbar({ onMenuClick }) {
-
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-tradex-border bg-tradex-background/95 px-3 shadow-[0_8px_30px_rgba(0,0,0,0.07)] backdrop-blur-2xl sm:h-[76px] sm:gap-3 sm:px-5 md:px-6 lg:px-8">
-
-      {/* Left Section */}
-      <div className="flex min-w-0 items-center gap-3">
-        <button
-          type="button"
-          onClick={onMenuClick}
-          aria-label="Open navigation"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-secondary transition hover:border-tradex-blue/50 hover:text-tradex-electric active:scale-95 lg:hidden"
-        >
-          <Menu size={20} />
-        </button>
-
-        {/* Desktop Market Search */}
-        <Link
-          to="/markets"
-          className="hidden min-w-0 items-center gap-2 rounded-xl border border-tradex-border bg-tradex-card px-3 py-2.5 transition hover:border-tradex-electric/50 sm:flex sm:w-56 md:w-72"
-          aria-label="Open market explorer"
-        >
-          <Search
-            size={17}
-            className="shrink-0 text-tradex-muted"
-          />
-
-          <span className="min-w-0 flex-1 truncate text-sm text-tradex-muted">
-            Search markets...
-          </span>
-
-          <span className="hidden rounded-md border border-tradex-border px-1.5 py-0.5 text-[10px] text-tradex-muted md:inline">
-            ↗
+    <header className="sticky top-0 z-30 flex min-h-[68px] w-full items-center justify-between gap-2 border-b border-sky-300/10 bg-[#070D19]/95 px-3 py-2 shadow-[0_8px_30px_rgba(0,0,0,.2)] backdrop-blur-2xl sm:min-h-[76px] sm:gap-3 sm:px-5 md:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <button type="button" onClick={onMenuClick} aria-label="Open navigation" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[.04] text-slate-300 transition hover:border-sky-300/40 hover:text-sky-200 active:scale-95 lg:hidden"><Menu size={20} /></button>
+        <Link to="/" className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-300/25 bg-gradient-to-br from-sky-500/30 to-blue-700/20 text-sky-200 shadow-[0_0_22px_rgba(39,191,255,.14)]"><TrendingUp size={22} /></span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-black tracking-wide text-white sm:text-base">SPL <span className="text-sky-300">TradeX Pro</span></span>
+            <span className="mt-0.5 block truncate text-[8px] font-bold tracking-[.2em] text-slate-500 sm:text-[9px]">TRADE · INVEST · GROW</span>
           </span>
         </Link>
-
-        {/* Mobile Brand */}
-        <Link
-          to="/"
-          className="flex min-w-0 items-center gap-2 sm:hidden"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-tradex-blue/30 bg-tradex-gradient shadow-blue-glow">
-            <TrendingUp size={19} className="text-white" />
-          </div>
-
-          <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold tracking-wide text-tradex-text">
-              SPL <span className="text-tradex-electric">TradeX</span>
-            </p>
-
-            <p className="text-[9px] font-bold tracking-[0.2em] text-tradex-muted">
-              PRO TRADING
-            </p>
-          </div>
+        <Link to="/markets" className="ml-2 hidden min-w-0 items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.035] px-3 py-2.5 transition hover:border-sky-300/30 sm:flex sm:w-44 md:w-60" aria-label="Search markets">
+          <Search size={16} className="shrink-0 text-slate-500" /><span className="truncate text-xs text-slate-500">Search markets...</span>
         </Link>
       </div>
-
-      {/* Right Section */}
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-
-        {/* Workspace Label */}
-        <div className="hidden items-center gap-2 rounded-full border border-tradex-border bg-tradex-card px-3 py-2 sm:flex">
-          <span className="h-2 w-2 rounded-full bg-tradex-electric" />
-
-          <span className="text-[11px] font-bold tracking-wide text-tradex-secondary">
-            Trading Workspace
-          </span>
-        </div>
-
-        {/* Notifications */}
-        <Link
-          to="/notifications"
-          aria-label="Open notifications"
-          title="Notifications"
-          className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-secondary transition hover:border-tradex-blue/50 hover:bg-tradex-blue/10 hover:text-tradex-electric active:scale-95"
-        >
-          <Bell
-            size={19}
-            className="transition-transform duration-200 group-hover:scale-110"
-          />
-        </Link>
-
-        {/* Profile */}
-        <Link
-          to="/profile"
-          aria-label="Open profile"
-          title="My Profile"
-          className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-blue/30 bg-tradex-blue/10 text-tradex-electric transition hover:border-tradex-blue/60 hover:shadow-blue-glow active:scale-95"
-        >
-          <CircleUserRound
-            size={21}
-            strokeWidth={1.9}
-            className="transition-transform duration-200 group-hover:scale-110"
-          />
-        </Link>
+        <span className="hidden items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[.06] px-3 py-2 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /><span className="text-[10px] font-bold text-slate-400">Trading Workspace</span></span>
+        <Link to="/notifications" aria-label="Open notifications" title="Notifications" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[.04] text-slate-300 transition hover:border-sky-300/35 hover:text-sky-200"><Bell size={19} /></Link>
+        <Link to="/profile" aria-label="Open profile" title="My Profile" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-300/25 bg-sky-400/10 text-sky-200 transition hover:border-sky-300/50"><CircleUserRound size={21} /></Link>
       </div>
     </header>
   );
