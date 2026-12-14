@@ -21,7 +21,7 @@ export default function SectionHeading({
           </div>
         )}
 
-        <h2 className="break-words text-xl font-black tracking-tight text-white sm:text-2xl lg:text-3xl">
+        <h2 className="break-words text-xl font-black tracking-tight text-tradex-text sm:text-2xl lg:text-3xl">
           {title}
         </h2>
 
