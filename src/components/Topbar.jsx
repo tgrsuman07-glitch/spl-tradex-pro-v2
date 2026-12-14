@@ -8,26 +8,30 @@ import {
   CircleUserRound,
   TrendingUp,
   Sparkles,
+  Sun,
+  Moon,
 } from "lucide-react";
+import { useTheme } from "../context/ThemeContext.jsx";
 
 export default function Topbar({ onMenuClick }) {
+  const { isDark, toggleTheme } = useTheme();
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-tradex-border/60 bg-tradex-background/90 px-3 shadow-[0_8px_30px_rgba(0,0,0,0.2)] backdrop-blur-2xl sm:h-[76px] sm:gap-3 sm:px-5 md:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-tradex-border bg-tradex-background/95 px-3 shadow-[0_8px_30px_rgba(0,0,0,0.07)] backdrop-blur-2xl sm:h-[76px] sm:gap-3 sm:px-5 md:px-6 lg:px-8">
 
       {/* Left Section */}
       <div className="flex min-w-0 items-center gap-3">
-
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-secondary transition-all duration-200 hover:border-tradex-blue/50 hover:bg-tradex-blue/10 hover:text-tradex-electric active:scale-95 lg:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-secondary transition-all duration-200 hover:border-tradex-blue/50 hover:text-tradex-electric active:scale-95 lg:hidden"
         >
           <Menu size={20} />
         </button>
 
         {/* Desktop Search */}
-        <div className="hidden min-w-0 items-center gap-2 rounded-xl border border-tradex-border/70 bg-tradex-card/70 px-3 py-2.5 transition-all duration-200 focus-within:border-tradex-blue/60 focus-within:bg-tradex-card sm:flex sm:w-56 md:w-72">
+        <div className="hidden min-w-0 items-center gap-2 rounded-xl border border-tradex-border bg-tradex-card px-3 py-2.5 transition-all duration-200 focus-within:border-tradex-blue/60 sm:flex sm:w-56 md:w-72">
           <Search
             size={17}
             className="shrink-0 text-tradex-muted"
@@ -52,7 +56,7 @@ export default function Topbar({ onMenuClick }) {
           </div>
 
           <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold tracking-wide text-white">
+            <p className="truncate text-sm font-extrabold tracking-wide text-tradex-text">
               SPL <span className="text-tradex-electric">TradeX</span>
             </p>
             <p className="text-[9px] font-bold tracking-[0.2em] text-tradex-muted">
@@ -77,6 +81,21 @@ export default function Topbar({ onMenuClick }) {
           </span>
         </div>
 
+        {/* Quick Theme Switch */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
+          title={`Switch to ${isDark ? "light" : "dark"} theme`}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-border bg-tradex-card text-tradex-secondary transition-all duration-200 hover:border-tradex-blue/50 hover:bg-tradex-blue/10 hover:text-tradex-electric active:scale-95"
+        >
+          {isDark ? (
+            <Sun size={19} />
+          ) : (
+            <Moon size={19} />
+          )}
+        </button>
+
         {/* Notifications */}
         <Link
           to="/notifications"
@@ -95,7 +114,7 @@ export default function Topbar({ onMenuClick }) {
           to="/profile"
           aria-label="Open profile"
           title="My Profile"
-          className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-blue/30 bg-gradient-to-br from-tradex-blue/15 to-tradex-success/[0.06] text-tradex-electric shadow-[0_0_15px_rgba(8,123,255,0.08)] transition-all duration-200 hover:border-tradex-blue/60 hover:shadow-blue-glow active:scale-95"
+          className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-tradex-blue/30 bg-tradex-blue/10 text-tradex-electric transition-all duration-200 hover:border-tradex-blue/60 hover:shadow-blue-glow active:scale-95"
         >
           <CircleUserRound
             size={21}
@@ -104,7 +123,7 @@ export default function Topbar({ onMenuClick }) {
           />
 
           <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-tradex-background bg-tradex-success">
-            <Sparkles size={6} className="text-tradex-background" />
+            <Sparkles size={6} className="text-white" />
           </span>
         </Link>
       </div>
