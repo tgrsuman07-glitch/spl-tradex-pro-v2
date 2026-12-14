@@ -202,7 +202,7 @@ function calculateMACD(candles, fastPeriod = 12, slowPeriod = 26, signalPeriod =
       return {
         time: item.time,
         value,
-        color: value >= 0 ? "#16C784" : "#EA3943",
+        color: value >= 0 ? "#20E6A1" : "#EA3943",
       };
     });
 
@@ -299,12 +299,12 @@ function TradePlanner({
   ];
 
   return (
-    <section className="shrink-0 border-b border-[#15304F] bg-[#071326] px-3 py-3 sm:px-5">
+    <section className="shrink-0 border-b border-[#20344D] bg-[#070B14] px-3 py-3 sm:px-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Target size={17} className="text-[#00B8FF]" />
+          <Target size={17} className="text-[#27BFFF]" />
           <h2 className="text-sm font-extrabold">Trade Planner</h2>
-          <span className="rounded-md border border-[#1B4970] px-2 py-1 text-[9px] font-bold text-[#00B8FF]">
+          <span className="rounded-md border border-[#1B4970] px-2 py-1 text-[9px] font-bold text-[#27BFFF]">
             {symbol}/USD
           </span>
         </div>
@@ -325,7 +325,7 @@ function TradePlanner({
           aria-pressed={side === "long"}
           className={`min-h-10 rounded-xl border text-xs font-extrabold ${
             side === "long"
-              ? "border-[#16C784]/60 bg-[#16C784]/15 text-[#16C784]"
+              ? "border-[#20E6A1]/60 bg-[#20E6A1]/15 text-[#20E6A1]"
               : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
           }`}
         >
@@ -360,7 +360,7 @@ function TradePlanner({
               value={field.value}
               onChange={(event) => field.setter(event.target.value)}
               placeholder="0.00"
-              className="min-h-11 w-full min-w-0 rounded-lg border border-[#1B3859] bg-[#030914] px-2 text-xs font-bold text-white outline-none focus:border-[#00B8FF]"
+              className="min-h-11 w-full min-w-0 rounded-lg border border-[#1B3859] bg-[#030914] px-2 text-xs font-bold text-white outline-none focus:border-[#27BFFF]"
             />
           </label>
         ))}
@@ -460,11 +460,11 @@ function ChartCanvas({
       crosshair: {
         vertLine: {
           color: "rgba(0, 184, 255, 0.5)",
-          labelBackgroundColor: "#087BFF",
+          labelBackgroundColor: "#286BFF",
         },
         horzLine: {
           color: "rgba(0, 184, 255, 0.5)",
-          labelBackgroundColor: "#087BFF",
+          labelBackgroundColor: "#286BFF",
         },
       },
     });
@@ -473,18 +473,18 @@ function ChartCanvas({
 
     if (chartType === "Candles") {
       mainSeries = chart.addSeries(CandlestickSeries, {
-        upColor: "#16C784",
+        upColor: "#20E6A1",
         downColor: "#EA3943",
-        borderUpColor: "#16C784",
+        borderUpColor: "#20E6A1",
         borderDownColor: "#EA3943",
-        wickUpColor: "#16C784",
+        wickUpColor: "#20E6A1",
         wickDownColor: "#EA3943",
       });
 
       mainSeries.setData(candles);
     } else {
       mainSeries = chart.addSeries(LineSeries, {
-        color: "#269BFF",
+        color: "#27BFFF",
         lineWidth: 2,
         priceLineVisible: true,
       });
@@ -558,7 +558,7 @@ function ChartCanvas({
 
       if (drawing.type === "trendline") {
         const trendSeries = chart.addSeries(LineSeries, {
-          color: "#00B8FF",
+          color: "#27BFFF",
           lineWidth: 2,
           priceLineVisible: false,
           lastValueVisible: false,
@@ -618,7 +618,7 @@ function ChartCanvas({
 
       mainSeries.createPriceLine({
         price: tradePlan.takeProfit,
-        color: "#16C784",
+        color: "#20E6A1",
         lineWidth: 2,
         lineStyle: 0,
         axisLabelVisible: true,
@@ -753,7 +753,7 @@ function IndicatorPanel({ candles, type, height }) {
 
       series.createPriceLine({
         price: 30,
-        color: "#16C784",
+        color: "#20E6A1",
         lineWidth: 1,
         lineStyle: 2,
         axisLabelVisible: true,
@@ -769,7 +769,7 @@ function IndicatorPanel({ candles, type, height }) {
       });
 
       const macdLine = chart.addSeries(LineSeries, {
-        color: "#269BFF",
+        color: "#27BFFF",
         lineWidth: 2,
         priceLineVisible: false,
       });
@@ -1081,20 +1081,20 @@ export default function AdvancedChartPage() {
 
   return (
     <main className="fixed inset-0 z-[200] flex h-[100dvh] flex-col overflow-hidden bg-[#030914] text-white">
-      <header className="shrink-0 border-b border-[#15304F] bg-[#071326]">
+      <header className="shrink-0 border-b border-[#20344D] bg-[#070B14]">
         <div className="flex min-h-14 items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               onClick={() => navigate("/markets")}
               aria-label="Back to markets"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#1B3859] bg-[#0B1D36] text-[#00B8FF]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#1B3859] bg-[#0B1D36] text-[#27BFFF]"
             >
               <ArrowLeft size={19} />
             </button>
 
             <div className="min-w-0">
-              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#00B8FF]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#27BFFF]">
                 SPL TRADEX PRO
               </p>
               <p className="truncate text-sm font-extrabold">
@@ -1113,7 +1113,7 @@ export default function AdvancedChartPage() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto border-t border-[#15304F] px-3 py-2.5 sm:px-5">
+        <div className="flex items-center gap-2 overflow-x-auto border-t border-[#20344D] px-3 py-2.5 sm:px-5">
           <select
             value={symbol}
             onChange={(event) => changeSymbol(event.target.value)}
@@ -1133,7 +1133,7 @@ export default function AdvancedChartPage() {
             aria-pressed={chartType === "Candles"}
             className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold ${
               chartType === "Candles"
-                ? "border-[#00B8FF]/50 bg-[#087BFF]/15 text-[#00B8FF]"
+                ? "border-[#27BFFF]/50 bg-[#286BFF]/15 text-[#27BFFF]"
                 : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
             }`}
           >
@@ -1147,7 +1147,7 @@ export default function AdvancedChartPage() {
             aria-pressed={chartType === "Line"}
             className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold ${
               chartType === "Line"
-                ? "border-[#00B8FF]/50 bg-[#087BFF]/15 text-[#00B8FF]"
+                ? "border-[#27BFFF]/50 bg-[#286BFF]/15 text-[#27BFFF]"
                 : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
             }`}
           >
@@ -1188,7 +1188,7 @@ export default function AdvancedChartPage() {
             onClick={() => fetchChart(true)}
             disabled={loading || refreshing}
             aria-label="Refresh chart"
-            className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#1B3859] bg-[#0B1D36] text-[#00B8FF] disabled:opacity-50"
+            className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#1B3859] bg-[#0B1D36] text-[#27BFFF] disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -1198,13 +1198,13 @@ export default function AdvancedChartPage() {
         </div>
 
         {screenshotMessage && (
-          <p className="border-t border-[#15304F] px-4 py-2 text-[10px] text-[#39FF14]">
+          <p className="border-t border-[#20344D] px-4 py-2 text-[10px] text-[#39FF14]">
             {screenshotMessage}
           </p>
         )}
 
         {indicatorsOpen && (
-          <div className="border-t border-[#15304F] bg-[#08182C] px-3 py-3 sm:px-5">
+          <div className="border-t border-[#20344D] bg-[#08182C] px-3 py-3 sm:px-5">
             <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <Settings2 size={14} />
               Technical indicators
@@ -1289,7 +1289,7 @@ export default function AdvancedChartPage() {
         )}
       </header>
 
-      <section className="shrink-0 border-b border-[#15304F] bg-[#061226] px-3 py-3 sm:px-5">
+      <section className="shrink-0 border-b border-[#20344D] bg-[#061226] px-3 py-3 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs font-bold text-slate-400">
@@ -1332,7 +1332,7 @@ export default function AdvancedChartPage() {
         onReset={resetTradePlan}
       />
 
-      <nav className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[#15304F] bg-[#071326] px-3 py-2.5 sm:px-5">
+      <nav className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[#20344D] bg-[#070B14] px-3 py-2.5 sm:px-5">
         {Object.keys(RANGES).map((item) => (
           <button
             key={item}
@@ -1350,7 +1350,7 @@ export default function AdvancedChartPage() {
         ))}
       </nav>
 
-      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[#15304F] bg-[#08182C] px-3 py-2 sm:px-5">
+      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[#20344D] bg-[#08182C] px-3 py-2 sm:px-5">
         <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-500">
           Draw
         </span>
@@ -1367,7 +1367,7 @@ export default function AdvancedChartPage() {
               aria-pressed={active}
               className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[11px] font-bold ${
                 active
-                  ? "border-[#00B8FF]/50 bg-[#087BFF]/15 text-[#00B8FF]"
+                  ? "border-[#27BFFF]/50 bg-[#286BFF]/15 text-[#27BFFF]"
                   : "border-[#1B3859] bg-[#0B1D36] text-slate-400"
               }`}
             >
@@ -1399,7 +1399,7 @@ export default function AdvancedChartPage() {
       </div>
 
       {drawingTool !== "none" && (
-        <div className="shrink-0 border-b border-[#15304F] bg-[#0B1D36] px-3 py-2 text-[10px] text-[#00B8FF]">
+        <div className="shrink-0 border-b border-[#20344D] bg-[#0B1D36] px-3 py-2 text-[10px] text-[#27BFFF]">
           {drawingTool === "horizontal" &&
             "Chart par ek baar tap karo: Horizontal price level add hoga."}
           {drawingTool === "trendline" &&
@@ -1412,7 +1412,7 @@ export default function AdvancedChartPage() {
       <section className="relative min-h-0 flex-1 overflow-auto bg-[#030914]">
         {loading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#030914]/90">
-            <RefreshCw size={26} className="animate-spin text-[#00B8FF]" />
+            <RefreshCw size={26} className="animate-spin text-[#27BFFF]" />
             <p className="text-xs font-semibold text-slate-400">
               Loading verified chart data...
             </p>
@@ -1431,7 +1431,7 @@ export default function AdvancedChartPage() {
             <button
               type="button"
               onClick={() => fetchChart(true)}
-              className="mt-4 rounded-xl border border-[#00B8FF]/30 bg-[#087BFF]/15 px-4 py-3 text-xs font-bold text-[#00B8FF]"
+              className="mt-4 rounded-xl border border-[#27BFFF]/30 bg-[#286BFF]/15 px-4 py-3 text-xs font-bold text-[#27BFFF]"
             >
               Try again
             </button>
@@ -1455,7 +1455,7 @@ export default function AdvancedChartPage() {
             </div>
 
             {enabledIndicators.rsi && (
-              <div className="mx-2 mt-2 overflow-hidden rounded-xl border border-[#15304F]">
+              <div className="mx-2 mt-2 overflow-hidden rounded-xl border border-[#20344D]">
                 <div className="flex items-center justify-between bg-[#08182C] px-3 py-2">
                   <span className="text-xs font-bold text-purple-300">
                     RSI (14)
@@ -1469,7 +1469,7 @@ export default function AdvancedChartPage() {
             )}
 
             {enabledIndicators.macd && (
-              <div className="mx-2 mt-2 overflow-hidden rounded-xl border border-[#15304F]">
+              <div className="mx-2 mt-2 overflow-hidden rounded-xl border border-[#20344D]">
                 <div className="flex items-center justify-between bg-[#08182C] px-3 py-2">
                   <span className="text-xs font-bold text-blue-300">
                     MACD (12, 26, 9)
@@ -1490,7 +1490,7 @@ export default function AdvancedChartPage() {
         )}
       </section>
 
-      <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#15304F] bg-[#071326] px-3 py-2.5 text-[9px] text-slate-500 sm:px-5">
+      <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#20344D] bg-[#070B14] px-3 py-2.5 text-[9px] text-slate-500 sm:px-5">
         <span>SPL TRADEX PRO · Advanced Terminal</span>
         <span>Historical data may be delayed</span>
       </footer>
