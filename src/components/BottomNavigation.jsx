@@ -24,7 +24,7 @@ export default function BottomNavigation() {
       aria-label="Main navigation"
       className="fixed inset-x-0 bottom-0 z-[60] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden"
     >
-      <div className="relative mx-auto flex w-full max-w-lg items-center justify-around gap-1 rounded-[24px] border border-tradex-border/80 bg-tradex-surface/95 px-1.5 py-2 shadow-[0_-8px_35px_rgba(0,0,0,0.4)] backdrop-blur-2xl sm:rounded-[28px] sm:px-3">
+      <div className="relative mx-auto flex w-full max-w-lg items-center justify-around gap-1 rounded-[24px] border border-tradex-border bg-tradex-surface/95 px-1.5 py-2 shadow-[0_-8px_35px_rgba(0,0,0,0.12)] backdrop-blur-2xl sm:rounded-[28px] sm:px-3">
 
         {navigation.map((item) => {
           const Icon = item.icon;
@@ -39,11 +39,10 @@ export default function BottomNavigation() {
             >
               {({ isActive }) => (
                 <>
-                  {/* Active Background */}
                   {isActive && (
                     <motion.span
                       layoutId="tradex-active-tab"
-                      className="absolute inset-0 rounded-2xl border border-tradex-electric/25 bg-tradex-blue/15 shadow-blue-glow"
+                      className="absolute inset-0 rounded-2xl border border-tradex-electric/25 bg-tradex-blue/10 shadow-blue-glow"
                       transition={{
                         type: "spring",
                         stiffness: 380,
@@ -52,7 +51,6 @@ export default function BottomNavigation() {
                     />
                   )}
 
-                  {/* Icon */}
                   <motion.span
                     animate={{
                       scale: isActive ? 1.08 : 1,
@@ -75,18 +73,16 @@ export default function BottomNavigation() {
                     />
                   </motion.span>
 
-                  {/* Label */}
                   <span
                     className={`relative z-10 max-w-full truncate text-[10px] font-bold transition-colors duration-200 ${
                       isActive
-                        ? "text-white"
+                        ? "text-tradex-text"
                         : "text-tradex-muted"
                     }`}
                   >
                     {item.label}
                   </span>
 
-                  {/* Active Indicator */}
                   {isActive && (
                     <motion.span
                       layoutId="tradex-active-indicator"
