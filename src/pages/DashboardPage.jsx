@@ -87,7 +87,7 @@ export default function DashboardPage() {
             Your trading workspace
           </p>
 
-          <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
+          <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-tradex-text sm:text-3xl lg:text-4xl">
             Welcome to{" "}
             <span className="text-tradex-electric">
               TradeX Pro
@@ -113,7 +113,11 @@ export default function DashboardPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-tradex-electric/25 bg-gradient-to-br from-[#0B2850] via-[#071A35] to-[#061226] p-5 shadow-blue-glow sm:rounded-[30px] sm:p-7 lg:p-9"
+        className="relative isolate min-w-0 overflow-hidden rounded-3xl border border-tradex-electric/25 p-5 shadow-premium sm:rounded-[30px] sm:p-7 lg:p-9"
+        style={{
+          background:
+            "linear-gradient(135deg, color-mix(in srgb, var(--tx-blue) 13%, var(--tx-card)), var(--tx-card) 58%, color-mix(in srgb, var(--tx-green) 7%, var(--tx-card)))",
+        }}
       >
         <div
           aria-hidden="true"
@@ -132,7 +136,7 @@ export default function DashboardPage() {
               Professional trading workspace
             </span>
 
-            <h2 className="mt-5 break-words text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
+            <h2 className="mt-5 break-words text-2xl font-black tracking-tight text-tradex-text sm:text-3xl lg:text-4xl">
               Explore global markets.
               <span className="mt-1 block text-tradex-electric">
                 Stay in control.
@@ -147,7 +151,7 @@ export default function DashboardPage() {
             <div className="mt-6 flex min-w-0 flex-wrap gap-3">
               <Link
                 to="/markets"
-                className={`${linkClass} border-tradex-green/30 bg-tradex-green text-[#03110A] shadow-green-glow hover:bg-[#55FF35]`}
+                className={`${linkClass} border-tradex-green/30 bg-tradex-green text-[#03110A] shadow-green-glow hover:brightness-110`}
               >
                 <CandlestickChart size={18} />
                 Explore Markets
@@ -155,7 +159,7 @@ export default function DashboardPage() {
 
               <Link
                 to="/portfolio"
-                className={`${linkClass} border-tradex-electric/30 bg-tradex-blue/15 text-white hover:bg-tradex-blue/25`}
+                className={`${linkClass} border-tradex-electric/30 bg-tradex-blue/10 text-tradex-electric hover:bg-tradex-blue/20`}
               >
                 View Portfolio
                 <ArrowUpRight size={17} />
@@ -163,7 +167,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="mx-auto flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-tradex-electric/30 bg-tradex-blue/15 text-tradex-electric shadow-blue-glow sm:h-32 sm:w-32 md:mx-0 lg:h-36 lg:w-36">
+          <div className="mx-auto flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-tradex-electric/30 bg-tradex-blue/10 text-tradex-electric shadow-blue-glow sm:h-32 sm:w-32 md:mx-0 lg:h-36 lg:w-36">
             <BarChart3 size={52} strokeWidth={1.5} />
           </div>
         </div>
@@ -217,7 +221,7 @@ export default function DashboardPage() {
           action={
             <Link
               to="/markets"
-              className="inline-flex min-h-10 items-center text-xs font-bold text-tradex-electric hover:text-white sm:text-sm"
+              className="inline-flex min-h-10 items-center text-xs font-bold text-tradex-electric hover:underline sm:text-sm"
             >
               View all markets
               <ArrowUpRight size={16} className="ml-1" />
@@ -248,7 +252,7 @@ export default function DashboardPage() {
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-base font-extrabold text-white sm:text-lg">
+                <h3 className="mt-5 text-base font-extrabold text-tradex-text sm:text-lg">
                   {market.name}
                 </h3>
 
@@ -279,7 +283,7 @@ export default function DashboardPage() {
               Market intelligence
             </p>
 
-            <h2 className="mt-1 break-words text-lg font-extrabold text-white sm:text-xl">
+            <h2 className="mt-1 break-words text-lg font-extrabold text-tradex-text sm:text-xl">
               Advanced Market Chart
             </h2>
           </div>
@@ -294,7 +298,7 @@ export default function DashboardPage() {
             <CandlestickChart size={30} />
           </div>
 
-          <h3 className="mt-4 text-sm font-bold text-white sm:text-base">
+          <h3 className="mt-4 text-sm font-bold text-tradex-text sm:text-base">
             Professional charts coming online
           </h3>
 
@@ -337,7 +341,7 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="break-words text-xs font-bold text-white sm:text-sm">
+                    <h3 className="break-words text-xs font-bold text-tradex-text sm:text-sm">
                       {action.label}
                     </h3>
 
@@ -369,7 +373,7 @@ export default function DashboardPage() {
             />
 
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-tradex-text">
                 Security first
               </h3>
 
@@ -384,7 +388,7 @@ export default function DashboardPage() {
             <Clock3 size={20} className="shrink-0 text-tradex-warning" />
 
             <div className="min-w-0">
-              <p className="text-sm font-bold text-white">
+              <p className="text-sm font-bold text-tradex-text">
                 Market data
               </p>
 
@@ -398,7 +402,7 @@ export default function DashboardPage() {
             <Wallet size={20} className="shrink-0 text-tradex-electric" />
 
             <div className="min-w-0">
-              <p className="text-sm font-bold text-white">
+              <p className="text-sm font-bold text-tradex-text">
                 Trading services
               </p>
 
