@@ -117,7 +117,7 @@ export default function SettingsPage() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-2xl border border-tradex-electric/20 bg-gradient-to-br from-[#0A2340] via-[#071D35] to-[#06152A] p-5 shadow-premium sm:rounded-3xl sm:p-6"
+        className="relative overflow-hidden rounded-2xl border border-tradex-electric/20 bg-gradient-to-br from-[#102039] via-[#0D1B30] to-[#070B14] p-5 shadow-premium sm:rounded-3xl sm:p-6"
       >
         <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-tradex-electric/10 blur-3xl" />
 
@@ -312,7 +312,7 @@ export default function SettingsPage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 15, scale: 0.97 }}
               onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md rounded-3xl border border-red-400/20 bg-[#0B1424] p-5 shadow-2xl sm:p-6"
+              className="w-full max-w-md rounded-3xl border border-red-400/20 bg-[#0A1220] p-5 shadow-2xl sm:p-6"
             >
               <div className="flex items-center justify-between">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-red-400/20 bg-red-500/10 text-red-400">
