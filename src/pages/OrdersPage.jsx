@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ClipboardList, ArrowUpRight, ArrowDownRight, Clock3, ShieldCheck,
-  Search, Activity, CandlestickChart, Wallet, History, LockKeyhole,
+  Search, Activity, CandlestickChart, History, LockKeyhole,
   RefreshCw, TrendingUp, ArrowDownToLine, ArrowUpFromLine, Headphones,
   CheckCircle2, CircleAlert, Sparkles, CalendarDays,
 } from "lucide-react";
